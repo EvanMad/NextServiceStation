@@ -1,0 +1,40 @@
+package main
+
+import (
+	"database/sql"
+	"evan/nss/gis"
+	"fmt"
+	"github.com/gin-gonic/gin"
+	"log"
+	"net/http"
+	"time"
+)
+
+func HandleStatus(c *gin.Context) {
+	c.JSON(200, gin.H{
+		"STATUS": "UP",
+	})
+}
+
+func HandleNSS(c *gin.Context, db *sql.DB) {
+	start := time.Now()
+
+	var req NSSRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	log.Printf("Received NSS request: %+v", req)
+
+	motorway, err := gis.GetNearestMotorwayWithStations(db, req.Loc0.Lat, req.Loc0.Lon)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	movingTowards := gis.GetDirection(motorway.ServiceStations, req.Loc0, req.Loc1, 5)
+
+	fmt.Printf("query took %d ns\n", time.Since(start))
+	c.JSON(http.StatusOK, gin.H{"stations": movingTowards})
+}
