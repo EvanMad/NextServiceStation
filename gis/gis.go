@@ -84,6 +84,8 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
 	return motorway, nil
 }
 
+// GetDirection Iterates over an array of service stations and adds the distance from the user
+// In future, this can be sped up by using POSTGIS functions for this.
 func GetDirection(stations []ServiceStation, loc0 Point, loc1 Point, limit int) []ServiceStation {
 	movingTowards := []ServiceStation{}
 

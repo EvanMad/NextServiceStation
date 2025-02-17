@@ -16,8 +16,9 @@ func ParseFloat(s string) float64 {
 	return val
 }
 
+// FromTextToPoint is a very janky solution for converting WKT (Well Known Text) GIS format to nss native go type
 func FromTextToPoint(s string) (Point, error) {
-	// Remove "LINESTRING(" and ")"
+	// Remove "POINT(" and ")"
 	s = strings.TrimPrefix(s, "POINT(")
 	s = strings.TrimSuffix(s, ")")
 
@@ -25,7 +26,7 @@ func FromTextToPoint(s string) (Point, error) {
 	coords := strings.Split(s, ",")
 
 	if len(coords) < 1 {
-		return Point{}, fmt.Errorf("invalid LINESTRING format")
+		return Point{}, fmt.Errorf("invalid POINT format")
 	}
 
 	// Split the first coordinate pair by space to get latitude and longitude
