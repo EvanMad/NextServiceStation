@@ -23,6 +23,7 @@ type Motorway struct {
 type ServiceStation struct {
 	Name     string  `db:"name"`
 	Geom     Point   `db:"geom"`
+	WKT      string  `db:"wkt"`
 	Motorway string  `db:"motorway"`
 	Distance float64 // Not got from DB
 }
@@ -45,8 +46,8 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
                         json_agg(json_build_object(
                                 'name', ss.name,
                                 'motorway', ss.motorway,
-                                'geom', ST_AsText(ss.geom),
-                                'distance', ST_Distance(geography(ss.geom), geography(ST_SetSRID(ST_MakePoint($1, $2), 4326))) -- $2 for lon, $1 for lat
+                                'wkt', ST_AsText(ss.geom),
+                                'distance', ST_Distance(geography(ss.geom), geography(ST_SetSRID(ST_MakePoint($2, $1), 4326))) -- $2 for lon, $1 for lat
                         )) as stations
                 FROM nearest_motorway nm
                 LEFT JOIN service_stations ss ON nm.motorway = ss.motorway
@@ -67,12 +68,22 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
 		if err != nil {
 			return Motorway{}, fmt.Errorf("error unmarshalling service stations JSON: %w", err)
 		}
+
+		// Convert WKT strings to Point structs *after* unmarshalling using FromTextToPoint
+		for i := range stations {
+			point, err := FromTextToPoint(stations[i].WKT) // Use your FromTextToPoint
+			if err != nil {
+				return Motorway{}, fmt.Errorf("error converting WKT to point: %w", err)
+			}
+			stations[i].Geom = point // Assign the Point struct
+		}
 	}
 
 	motorway.ServiceStations = stations
 
 	return motorway, nil
 }
+
 func GetDirection(stations []ServiceStation, loc0 Point, loc1 Point, limit int) []ServiceStation {
 	movingTowards := []ServiceStation{}
 

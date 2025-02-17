@@ -3,10 +3,12 @@ package main
 import (
 	"evan/nss/db"
 	"evan/nss/gis"
+	"fmt"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
 	"log"
 	"net/http"
+	"time"
 )
 
 type NSSRequest struct {
@@ -31,6 +33,8 @@ func main() {
 	})
 
 	r.POST("/nss", func(c *gin.Context) {
+		start := time.Now()
+
 		var req NSSRequest
 
 		if err := c.ShouldBindJSON(&req); err != nil {
@@ -47,6 +51,7 @@ func main() {
 		}
 		movingTowards := gis.GetDirection(motorway.ServiceStations, req.Loc0, req.Loc1, 5)
 
+		fmt.Printf("query took %d ns\n", time.Since(start))
 		c.JSON(http.StatusOK, gin.H{"stations": movingTowards})
 	})
 
