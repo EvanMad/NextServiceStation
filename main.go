@@ -32,7 +32,7 @@ func main() {
 		})
 	})
 
-	//// Nearest motorway endpoint
+	// Nearest motorway endpoint
 	r.GET("/nearest-motorway", func(c *gin.Context) {
 		lat := c.Query("lat")
 		lon := c.Query("lon")
@@ -53,7 +53,11 @@ func main() {
 			return
 		}
 
-		c.JSON(http.StatusOK, gin.H{"nearest_motorway": motorway})
+		ss, _ := gis.GetServiceStationsOnMotorway(db, motorway)
+		_ = gis.GetServiceStationDistances(db, ss, gis.Point{Lat: latitude, Lon: longitude}, motorway)
+		c.JSON(200, gin.H{})
+
+		c.JSON(http.StatusOK, gin.H{"nearest_motorway": ss})
 	})
 
 	// Start server

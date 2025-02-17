@@ -17,7 +17,7 @@ func ParseFloat(s string) float64 {
 
 func FromTextToPoint(s string) (Point, error) {
 	// Remove "LINESTRING(" and ")"
-	s = strings.TrimPrefix(s, "LINESTRING(")
+	s = strings.TrimPrefix(s, "POINT(")
 	s = strings.TrimSuffix(s, ")")
 
 	// Split the string by commas to get each coordinate pair

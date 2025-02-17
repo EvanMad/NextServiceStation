@@ -14,17 +14,16 @@ conn_params = {
 conn = psycopg2.connect(**conn_params)
 cursor = conn.cursor()
 
-# Create the service_stations table (if not exists)
+# Create the service_stations table with PostGIS geometry
 cursor.execute('''
     CREATE TABLE IF NOT EXISTS service_stations (
         name TEXT PRIMARY KEY,
-        latitude REAL,
-        longitude REAL,
+        geom GEOMETRY(Point, 4326),  -- PostGIS geometry column
         motorway TEXT
     )
 ''')
 
-# Create the fuel_prices table (if not exists)
+# Create the fuel_prices table
 cursor.execute('''
     CREATE TABLE IF NOT EXISTS fuel_prices (
         service_station_name TEXT,
@@ -37,39 +36,28 @@ cursor.execute('''
 
 # Open and read the service_stations CSV file
 with open('service_stations.csv', mode='r') as file:
-    csv_reader = csv.DictReader(file)  # Read the CSV into a dictionary
+    csv_reader = csv.DictReader(file)
 
-    # Prepare a list of rows to insert into the service_stations table
-    stations_data = [
-        (
-            row['name'],
-            float(row['latitude']),
-            float(row['longitude']),
-            row['motorway']
-        )
-        for row in csv_reader
-    ]
+    stations_data = []
+    for row in csv_reader:  # Iterate directly to format each point
+        try: # added error handling
+            name = row['name']
+            longitude = float(row['longitude'])
+            latitude = float(row['latitude'])
+            motorway = row['motorway']
 
-# Insert the data into the service_stations table
-cursor.executemany('''
-    INSERT INTO service_stations (name, latitude, longitude, motorway)
-    VALUES (%s, %s, %s, %s)
-''', stations_data)
+            cursor.execute("""
+                INSERT INTO service_stations (name, geom, motorway)
+                VALUES (%s, ST_SetSRID(ST_MakePoint(%s, %s), 4326), %s);
+            """, (name, longitude, latitude, motorway))
 
-# Prepare default data for the fuel_prices table (all prices set to 0.0)
-fuel_prices_data = [
-    (station[0], 0.0, 0.0)  # Insert 0.0 for both price_1 and price_2
-    for station in stations_data
-]
+            stations_data.append((name, longitude, latitude, motorway)) # keep this for fuel prices table
+        except ValueError as e:
+            print(f"Error converting latitude or longitude for {row['name']}: {e}")
+        except psycopg2.Error as e:
+            print(f"Database error inserting data for {row['name']}: {e}")
 
-# Insert the data into the fuel_prices table
-cursor.executemany('''
-    INSERT INTO fuel_prices (service_station_name, price_1, price_2)
-    VALUES (%s, %s, %s)
-''', fuel_prices_data)
-
-# Commit changes and close the connection
 conn.commit()
 conn.close()
 
-print("Data has been pulled from CSV and inserted into the PostgreSQL database successfully.")
+print("Data has been successfully imported with PostGIS geometry.")
