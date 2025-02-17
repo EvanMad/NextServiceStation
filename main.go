@@ -1,11 +1,12 @@
 package main
 
 import (
+	"log"
+
 	"evan/nss/db"
 	"evan/nss/gis"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
-	"log"
 )
 
 type NSSRequest struct {
@@ -28,5 +29,5 @@ func main() {
 	})
 
 	// Start server
-	r.Run(":8080")
+	_ = r.Run(":8080")
 }

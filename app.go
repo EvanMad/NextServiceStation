@@ -2,12 +2,14 @@ package main
 
 import (
 	"database/sql"
-	"evan/nss/gis"
 	"fmt"
-	"github.com/gin-gonic/gin"
 	"log"
 	"net/http"
 	"time"
+
+	"evan/nss/gis"
+
+	"github.com/gin-gonic/gin"
 )
 
 func HandleStatus(c *gin.Context) {
