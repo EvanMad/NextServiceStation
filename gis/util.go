@@ -1,0 +1,49 @@
+package gis
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+func ParseFloat(s string) float64 {
+	var val float64
+	_, err := fmt.Sscanf(s, "%f", &val)
+	if err != nil {
+		return 0
+	}
+	return val
+}
+
+func FromTextToPoint(s string) (Point, error) {
+	// Remove "LINESTRING(" and ")"
+	s = strings.TrimPrefix(s, "LINESTRING(")
+	s = strings.TrimSuffix(s, ")")
+
+	// Split the string by commas to get each coordinate pair
+	coords := strings.Split(s, ",")
+
+	if len(coords) < 1 {
+		return Point{}, fmt.Errorf("invalid LINESTRING format")
+	}
+
+	// Split the first coordinate pair by space to get latitude and longitude
+	coordPair := strings.Split(coords[0], " ")
+	if len(coordPair) != 2 {
+		return Point{}, fmt.Errorf("invalid coordinate format")
+	}
+
+	// Convert the strings to float64
+	lon, err := strconv.ParseFloat(coordPair[0], 64)
+	if err != nil {
+		return Point{}, fmt.Errorf("invalid longitude: %v", err)
+	}
+
+	lat, err := strconv.ParseFloat(coordPair[1], 64)
+	if err != nil {
+		return Point{}, fmt.Errorf("invalid latitude: %v", err)
+	}
+
+	// Return the Point struct
+	return Point{Lat: lat, Lon: lon}, nil
+}

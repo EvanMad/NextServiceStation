@@ -1,0 +1,12 @@
+[project]
+name = "service-stations"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "bs4>=0.0.2",
+    "pandas>=2.2.3",
+    "psycopg2>=2.9.10",
+    "requests>=2.32.3",
+]
