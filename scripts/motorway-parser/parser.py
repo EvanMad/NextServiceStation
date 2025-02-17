@@ -1,8 +1,10 @@
 import overpy  # type: ignore
 import pandas as pd
 import psycopg2
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 from sqlalchemy import create_engine, text
+
+print("beginning parser...")
 
 # Initialize Overpass API
 api = overpy.Overpass()
@@ -21,14 +23,26 @@ result = api.query(query)
 data = []
 for way in result.ways:
     motorway_ref = way.tags.get("ref", "Unknown")  # Get motorway name (e.g., M1)
-    coords = [(node.lon, node.lat) for node in way.nodes]  # Convert to (lon, lat)
+#     coords = [(node.lon, node.lat) for node in way.nodes]  # Convert to (lon, lat)
+    coords = []
 
-    if len(coords) > 1:  # Avoid single-point ways
-        line = LineString(coords)  # Create LineString geometry
+    for node in way.nodes:
+        coords.append((node.lat, node.lon))
+    print(coords[0])
+
+#     if len(coords) > 1:  # Avoid single-point ways
+#         pt = Point(coords[0][0],coords[0])  # Create LineString geometry
+#         data.append({
+#             "motorway": motorway_ref,
+#             "way_id": way.id,
+#             "geometry": pt.wkt  # Store as WKT (Well-Known Text)
+#         })
+    for coord in coords:
+        pt = Point(coord[0], coord[1])
         data.append({
             "motorway": motorway_ref,
             "way_id": way.id,
-            "geometry": line.wkt  # Store as WKT (Well-Known Text)
+            "geometry": pt.wkt
         })
 
 # Convert to DataFrame
@@ -54,7 +68,7 @@ with engine.connect() as conn:
             id SERIAL PRIMARY KEY,
             motorway TEXT,
             way_id BIGINT,
-            geom GEOMETRY(LineString, 4326)
+            geom GEOMETRY(Point, 4326)
         );
     """))
     print("Motorway table created")
