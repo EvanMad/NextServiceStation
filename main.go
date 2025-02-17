@@ -5,6 +5,7 @@ import (
 
 	"evan/nss/db"
 	"evan/nss/gis"
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
 )
@@ -22,6 +23,14 @@ func main() {
 	defer nssDB.Close()
 
 	r := gin.Default()
+
+	// Add CORS middleware
+	config := cors.DefaultConfig()
+	config.AllowAllOrigins = true
+	config.AllowMethods = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
+	config.AllowHeaders = []string{"Origin", "Content-Type", "Accept", "Authorization"}
+
+	r.Use(cors.New(config))
 
 	r.GET("/health", HandleStatus)
 	r.POST("/nss", func(c *gin.Context) {

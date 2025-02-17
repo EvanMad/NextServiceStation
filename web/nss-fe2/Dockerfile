@@ -1,0 +1,29 @@
+# Use a Node.js base image
+FROM node:18-alpine
+
+# Set the working directory inside the container
+WORKDIR /app
+
+# Copy package.json and package-lock.json (if it exists)
+COPY package*.json ./
+
+# Install project dependencies.  Don't use --omit=dev here if you need dev deps for build
+RUN npm install
+
+# Copy the rest of the application code
+COPY . .
+
+# Build the React app using Vite
+RUN npm run build
+
+# Use a smaller Nginx image for serving static files
+FROM nginx:alpine
+
+# Copy the build output from the previous stage
+COPY --from=0 /app/dist /usr/share/nginx/html
+
+# Expose port 80 for the Nginx server
+EXPOSE 80
+
+# Start Nginx
+CMD ["nginx", "-g", "daemon off;"]
