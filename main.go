@@ -3,7 +3,6 @@ package main
 import (
 	"evan/nss/db"
 	"evan/nss/gis"
-	"fmt"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
 	"log"
@@ -41,45 +40,43 @@ func main() {
 
 		log.Printf("Received NSS request: %+v", req)
 
-		// Step 1: get nearest motorway
-		motorway, _ := gis.GetNearestMotorway(db, req.Loc0.Lat, req.Loc0.Lon)
-		// Step 2: get service stations on that motorway
-		ss, _ := gis.GetServiceStationsOnMotorway(db, motorway)
-		// Step 3: get distance from said service stations
-		_ = gis.GetServiceStationDistances(db, ss, req.Loc0)
-		// Step 4: Which service stations are you getting closer towards based off two locations
-		movingTowards := gis.GetDirection(ss, req.Loc0, req.Loc1, 5)
-		// Step 5: List em
+		motorway, err := gis.GetNearestMotorwayWithStations(db, req.Loc0.Lat, req.Loc0.Lon)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+		movingTowards := gis.GetDirection(motorway.ServiceStations, req.Loc0, req.Loc1, 5)
+
 		c.JSON(http.StatusOK, gin.H{"stations": movingTowards})
 	})
 
 	// Nearest motorway endpoint
-	r.GET("/nearest-motorway", func(c *gin.Context) {
-		lat := c.Query("lat")
-		lon := c.Query("lon")
-
-		var latitude, longitude float64
-		if _, err := fmt.Sscanf(lat, "%f", &latitude); err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid latitude"})
-			return
-		}
-		if _, err := fmt.Sscanf(lon, "%f", &longitude); err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid longitude"})
-			return
-		}
-
-		motorway, err := gis.GetNearestMotorway(db, latitude, longitude)
-		if err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not find nearest motorway"})
-			return
-		}
-
-		ss, _ := gis.GetServiceStationsOnMotorway(db, motorway)
-		_ = gis.GetServiceStationDistances(db, ss, gis.Point{Lat: latitude, Lon: longitude})
-		c.JSON(200, gin.H{})
-
-		c.JSON(http.StatusOK, gin.H{"nearest_motorway": ss})
-	})
+	//r.GET("/nearest-motorway", func(c *gin.Context) {
+	//	lat := c.Query("lat")
+	//	lon := c.Query("lon")
+	//
+	//	var latitude, longitude float64
+	//	if _, err := fmt.Sscanf(lat, "%f", &latitude); err != nil {
+	//		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid latitude"})
+	//		return
+	//	}
+	//	if _, err := fmt.Sscanf(lon, "%f", &longitude); err != nil {
+	//		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid longitude"})
+	//		return
+	//	}
+	//
+	//	motorway, err := gis.GetNearestMotorway(db, latitude, longitude)
+	//	if err != nil {
+	//		c.JSON(http.StatusInternalServerError, gin.H{"error": "Could not find nearest motorway"})
+	//		return
+	//	}
+	//
+	//	ss, _ := gis.GetServiceStationsOnMotorway(db, motorway)
+	//	_ = gis.GetServiceStationDistances(db, ss, gis.Point{Lat: latitude, Lon: longitude})
+	//	c.JSON(200, gin.H{})
+	//
+	//	c.JSON(http.StatusOK, gin.H{"nearest_motorway": ss})
+	//})
 
 	// Start server
 	r.Run(":8080")

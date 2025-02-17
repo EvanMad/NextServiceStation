@@ -2,6 +2,7 @@ package gis
 
 import (
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"sort"
 )
@@ -12,10 +13,11 @@ type Point struct {
 }
 
 type Motorway struct {
-	ID       int32   `db:"id"`
-	Motorway string  `db:"motorway"`
-	WayID    int64   `db:"way_id"`
-	Geom     []Point `db:"geom"`
+	ID              int32            `db:"id"`
+	Motorway        string           `db:"motorway"`
+	WayID           int64            `db:"way_id"`
+	Geom            []Point          `db:"geom"`
+	ServiceStations []ServiceStation `db:"service_stations"`
 }
 
 type ServiceStation struct {
@@ -25,116 +27,52 @@ type ServiceStation struct {
 	Distance float64 // Not got from DB
 }
 
-// These functions are incredibly scuffed, i do 2 queries because you can't scan out the geom data natively
-// Still a bad solution. Needs to be squashed into one DB query
-func GetNearestMotorway(db *sql.DB, lat, lon float64) (Motorway, error) {
+func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, error) {
 	query := `
-		SELECT id, motorway, way_id
-		FROM motorways
-		ORDER BY geom <-> ST_SetSRID(ST_MakePoint($1, $2), 4326)
-		LIMIT 1;
-	`
+                WITH nearest_motorway AS (
+                        SELECT id, motorway, way_id, geom
+                        FROM motorways
+                        ORDER BY geom <-> ST_SetSRID(ST_MakePoint($1, $2), 4326)  -- $2 for lon, $1 for lat
+                        LIMIT 1
+                ),
+                service_stations AS (
+                        SELECT name, motorway, geom
+                        FROM service_stations
+                        WHERE motorway = (SELECT motorway FROM nearest_motorway)
+                )
+                SELECT 
+                        nm.id, nm.motorway, nm.way_id,
+                        json_agg(json_build_object(
+                                'name', ss.name,
+                                'motorway', ss.motorway,
+                                'geom', ST_AsText(ss.geom),
+                                'distance', ST_Distance(geography(ss.geom), geography(ST_SetSRID(ST_MakePoint($1, $2), 4326))) -- $2 for lon, $1 for lat
+                        )) as stations
+                FROM nearest_motorway nm
+                LEFT JOIN service_stations ss ON nm.motorway = ss.motorway
+                GROUP BY nm.id, nm.motorway, nm.way_id, nm.geom;
+        `
+
 	var motorway Motorway
-	// Query the nearest motorway
-	err := db.QueryRow(query, lat, lon).Scan(&motorway.ID, &motorway.Motorway, &motorway.WayID)
+	var stationsJSON []byte
+
+	err := db.QueryRow(query, lat, lon).Scan(&motorway.ID, &motorway.Motorway, &motorway.WayID, &stationsJSON)
 	if err != nil {
 		return Motorway{}, err
 	}
 
-	var points []Point
-	query2 := `
-		SELECT ST_AsText(geom)
-		FROM motorways
-		WHERE  motorway = $1;
-		`
-
-	rows, err := db.Query(query2, motorway.Motorway)
-	if err != nil {
-		return Motorway{}, err
-	}
-
-	defer rows.Close()
-	for rows.Next() {
-		var WKT string
-		if err := rows.Scan(&WKT); err != nil {
-			return Motorway{}, err
-		}
-
-		point, err := FromTextToPoint(WKT)
+	var stations []ServiceStation
+	if stationsJSON != nil {
+		err = json.Unmarshal(stationsJSON, &stations)
 		if err != nil {
-			return Motorway{}, fmt.Errorf("error converting WKT to points: %w", err)
+			return Motorway{}, fmt.Errorf("error unmarshalling service stations JSON: %w", err)
 		}
-		points = append(points, point)
 	}
 
-	motorway.Geom = points
+	motorway.ServiceStations = stations
 
 	return motorway, nil
 }
-
-func GetServiceStationsOnMotorway(db *sql.DB, motorway Motorway) ([]ServiceStation, error) {
-	query := `
-		SELECT name, motorway
-		FROM service_stations
-		WHERE motorway = $1
-	`
-
-	var stations []ServiceStation
-	rows, err := db.Query(query, motorway.Motorway)
-	if err != nil {
-		return stations, err
-	}
-
-	defer rows.Close()
-
-	for rows.Next() {
-		var station ServiceStation
-		if err := rows.Scan(&station.Name, &station.Motorway); err != nil {
-			return nil, err
-		}
-
-		// Then do geo data
-		query2 := `
-			SELECT ST_AsText(geom)
-			FROM service_stations
-			WHERE name = $1
-		`
-		var WKT string
-		err = db.QueryRow(query2, station.Name).Scan(&WKT)
-		point, _ := FromTextToPoint(WKT)
-		station.Geom = point
-
-		stations = append(stations, station)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return stations, nil
-}
-
-func GetServiceStationDistances(db *sql.DB, stations []ServiceStation, loc Point) error {
-	for i := range stations {
-		query := `
-            SELECT 
-                ST_Distance(
-                    geography(geom),
-                    geography(ST_SetSRID(ST_MakePoint($2, $3), 4326))
-                ) as distance
-            FROM service_stations 
-            WHERE name = $1
-        `
-		var distance float64
-		err := db.QueryRow(query, stations[i].Name, loc.Lon, loc.Lat).Scan(&distance)
-		if err != nil {
-			return fmt.Errorf("error calculating distance for station %s: %w", stations[i].Name, err)
-		}
-		stations[i].Distance = distance // Modify the original element
-	}
-	return nil
-}
-
 func GetDirection(stations []ServiceStation, loc0 Point, loc1 Point, limit int) []ServiceStation {
 	movingTowards := []ServiceStation{}
 
