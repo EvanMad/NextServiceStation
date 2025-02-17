@@ -3,6 +3,7 @@ package gis
 import (
 	"database/sql"
 	"fmt"
+	"sort"
 )
 
 type Point struct {
@@ -21,7 +22,7 @@ type ServiceStation struct {
 	Name     string  `db:"name"`
 	Geom     Point   `db:"geom"`
 	Motorway string  `db:"motorway"`
-	distance float64 // Not got from DB
+	Distance float64 // Not got from DB
 }
 
 // These functions are incredibly scuffed, i do 2 queries because you can't scan out the geom data natively
@@ -113,7 +114,7 @@ func GetServiceStationsOnMotorway(db *sql.DB, motorway Motorway) ([]ServiceStati
 	return stations, nil
 }
 
-func GetServiceStationDistances(db *sql.DB, stations []ServiceStation, loc Point, motorway Motorway) error {
+func GetServiceStationDistances(db *sql.DB, stations []ServiceStation, loc Point) error {
 	for i := range stations {
 		query := `
             SELECT 
@@ -129,7 +130,30 @@ func GetServiceStationDistances(db *sql.DB, stations []ServiceStation, loc Point
 		if err != nil {
 			return fmt.Errorf("error calculating distance for station %s: %w", stations[i].Name, err)
 		}
-		stations[i].distance = distance // Modify the original element
+		stations[i].Distance = distance // Modify the original element
 	}
 	return nil
+}
+
+func GetDirection(stations []ServiceStation, loc0 Point, loc1 Point, limit int) []ServiceStation {
+	movingTowards := []ServiceStation{}
+
+	for _, station := range stations {
+		dist0 := calculateDistance(loc0, station.Geom) // Distance from loc0 to station
+		dist1 := calculateDistance(loc1, station.Geom) // Distance from loc1 to station
+
+		if dist1 < dist0 {
+			movingTowards = append(movingTowards, station)
+		}
+	}
+
+	sort.Slice(movingTowards, func(i, j int) bool {
+		dist1_i := calculateDistance(loc1, movingTowards[i].Geom)
+		dist1_j := calculateDistance(loc1, movingTowards[j].Geom)
+		return dist1_i < dist1_j
+	})
+
+	movingTowards = movingTowards[:limit]
+
+	return movingTowards
 }
