@@ -50,10 +50,6 @@ func FromTextToPoint(s string) (Point, error) {
 }
 
 func calculateDistance(p1, p2 Point) float64 {
-	// A simple Euclidean distance calculation.  For more accurate
-	// distances on the Earth's surface, especially over longer distances,
-	// use the Haversine formula (or similar), or better yet, use your
-	// database's spatial functions (like ST_Distance if you're using PostGIS).
 	latDiff := p1.Lat - p2.Lat
 	lonDiff := p1.Lon - p2.Lon
 	return math.Sqrt(latDiff*latDiff + lonDiff*lonDiff)

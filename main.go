@@ -15,19 +15,22 @@ type NSSRequest struct {
 }
 
 func main() {
-	db, err := db.ConnectDB()
+	nssDB, err := db.ConnectDB()
 	if err != nil {
 		log.Fatalf("Failed to connect to DB: %v", err)
 	}
-	defer db.Close()
+	defer nssDB.Close()
 
 	r := gin.Default()
 
 	r.GET("/health", HandleStatus)
 	r.POST("/nss", func(c *gin.Context) {
-		HandleNSS(c, db)
+		HandleNSS(c, nssDB)
 	})
 
 	// Start server
-	_ = r.Run(":8080")
+	err = r.Run(":8080")
+	if err != nil {
+		log.Fatalf("Failed to start server: %v", err)
+	}
 }

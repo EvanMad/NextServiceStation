@@ -11,22 +11,22 @@ func TestFromTextToPoint(t *testing.T) {
 		err      bool
 	}{
 		{
-			input:    "LINESTRING(-1.7494674 52.5582538,-1.7476485 52.5579839)",
+			input:    "POINT(-1.7494674 52.5582538)",
 			expected: Point{Lat: 52.5582538, Lon: -1.7494674},
 			err:      false,
 		},
 		{
-			input:    "LINESTRING(10.123456 20.654321, 30.123456 40.654321)",
+			input:    "POINT(10.123456 20.654321)",
 			expected: Point{Lat: 20.654321, Lon: 10.123456},
 			err:      false,
 		},
 		{
-			input:    "LINESTRING(-1.0 2.0)",
+			input:    "POINT(-1.0 2.0)",
 			expected: Point{Lat: 2.0, Lon: -1.0},
 			err:      false,
 		},
 		{
-			input:    "LINESTRING(invalid, coordinates)",
+			input:    "POINT(invalid, coordinates)",
 			expected: Point{},
 			err:      true,
 		},
