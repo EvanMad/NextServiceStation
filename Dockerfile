@@ -24,6 +24,7 @@ WORKDIR /root/
 
 # Copy the pre-built binary from the builder stage
 COPY --from=builder /nss .
+COPY --from=builder /.env .
 
 # Expose port (replace with your app's actual port if needed)
 EXPOSE 8080
