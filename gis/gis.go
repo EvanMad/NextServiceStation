@@ -28,36 +28,52 @@ type ServiceStation struct {
 	Distance float64 // Not got from DB
 }
 
-func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, error) {
+func GetNearestMotorwayWithStations(db *sql.DB, lat0, lon0, lat1, lon1 float64, limit int) (Motorway, error) {
 	query := `
                 WITH nearest_motorway AS (
                         SELECT id, motorway, way_id, geom
                         FROM motorways
-                        ORDER BY geom <-> ST_SetSRID(ST_MakePoint($1, $2), 4326)  -- $2 for lon, $1 for lat
+                        ORDER BY geom <-> ST_SetSRID(ST_MakePoint($1, $2), 4326)  -- $2 for lon0, $1 for lat0
                         LIMIT 1
                 ),
                 service_stations AS (
                         SELECT name, motorway, geom
                         FROM service_stations
                         WHERE motorway = (SELECT motorway FROM nearest_motorway)
+                ),
+                ranked_stations AS (
+                        SELECT 
+                                name, 
+                                motorway, 
+                                geom,
+                                ST_Distance(geography(geom), geography(ST_SetSRID(ST_MakePoint($2, $1), 4326))) as dist0,  -- Distance from loc0
+                                ST_Distance(geography(geom), geography(ST_SetSRID(ST_MakePoint($4, $3), 4326))) as dist1   -- Distance from loc1
+                        FROM service_stations
+                ),
+                filtered_stations AS (
+                        SELECT name, motorway, geom, dist1
+                        FROM ranked_stations
+                        WHERE dist1 < dist0  -- Filter for stations closer to loc1
+                        ORDER BY dist1         -- Order by distance to loc1
+                        LIMIT $5                -- Limit the number of stations
                 )
                 SELECT 
                         nm.id, nm.motorway, nm.way_id,
                         json_agg(json_build_object(
-                                'name', ss.name,
-                                'motorway', ss.motorway,
-                                'wkt', ST_AsText(ss.geom),
-                                'distance', ST_Distance(geography(ss.geom), geography(ST_SetSRID(ST_MakePoint($2, $1), 4326))) -- $2 for lon, $1 for lat
+                                'name', fs.name,
+                                'motorway', fs.motorway,
+                                'wkt', ST_AsText(fs.geom),
+                                'distance', fs.dist1 -- Use the pre-calculated dist1
                         )) as stations
                 FROM nearest_motorway nm
-                LEFT JOIN service_stations ss ON nm.motorway = ss.motorway
+                LEFT JOIN filtered_stations fs ON nm.motorway = fs.motorway
                 GROUP BY nm.id, nm.motorway, nm.way_id, nm.geom;
         `
 
 	var motorway Motorway
 	var stationsJSON []byte
 
-	err := db.QueryRow(query, lat, lon).Scan(&motorway.ID, &motorway.Motorway, &motorway.WayID, &stationsJSON)
+	err := db.QueryRow(query, lat0, lon0, lat1, lon1, limit).Scan(&motorway.ID, &motorway.Motorway, &motorway.WayID, &stationsJSON)
 	if err != nil {
 		return Motorway{}, err
 	}
@@ -69,13 +85,12 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
 			return Motorway{}, fmt.Errorf("error unmarshalling service stations JSON: %w", err)
 		}
 
-		// Convert WKT strings to Point structs *after* unmarshalling using FromTextToPoint
 		for i := range stations {
-			point, err := FromTextToPoint(stations[i].WKT) // Use your FromTextToPoint
+			point, err := FromTextToPoint(stations[i].WKT)
 			if err != nil {
 				return Motorway{}, fmt.Errorf("error converting WKT to point: %w", err)
 			}
-			stations[i].Geom = point // Assign the Point struct
+			stations[i].Geom = point
 		}
 	}
 

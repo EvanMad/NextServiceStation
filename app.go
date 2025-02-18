@@ -38,13 +38,13 @@ func HandleNSS(c *gin.Context, db *sql.DB) {
 	req.Loc1.Lat = 53.616568
 	req.Loc1.Lon = -1.551672
 
-	motorway, err := gis.GetNearestMotorwayWithStations(db, req.Loc0.Lat, req.Loc0.Lon)
+	motorway, err := gis.GetNearestMotorwayWithStations(db, req.Loc0.Lat, req.Loc0.Lon, req.Loc1.Lat, req.Loc1.Lon, 5)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	movingTowards := gis.GetDirection(motorway.ServiceStations, req.Loc0, req.Loc1, 5)
+	//movingTowards := gis.GetDirection(motorway.ServiceStations, req.Loc0, req.Loc1, 5)
 
 	fmt.Printf("query took %d ns\n", time.Since(start))
-	c.JSON(http.StatusOK, gin.H{"stations": movingTowards})
+	c.JSON(http.StatusOK, gin.H{"stations": motorway.ServiceStations})
 }
