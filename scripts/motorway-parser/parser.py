@@ -71,6 +71,7 @@ with engine.connect() as conn:
             geom GEOMETRY(Point, 4326)
         );
     """))
+    conn.commit()
     print("Motorway table created")
 
 # **Insert Data into PostGIS**
