@@ -33,7 +33,7 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
                 WITH nearest_motorway AS (
                         SELECT id, motorway, way_id, geom
                         FROM motorways
-                        ORDER BY geom <-> ST_SetSRID(ST_MakePoint($1, $2), 4326)  -- $2 for lon, $1 for lat
+                        ORDER BY geom <-> ST_SetSRID(ST_MakePoint($1, $2), 4326)
                         LIMIT 1
                 ),
                 service_stations AS (
@@ -47,7 +47,7 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
                                 'name', ss.name,
                                 'motorway', ss.motorway,
                                 'wkt', ST_AsText(ss.geom),
-                                'distance', ST_Distance(geography(ss.geom), geography(ST_SetSRID(ST_MakePoint($2, $1), 4326))) -- $2 for lon, $1 for lat
+                                'distance', ST_Distance(geography(ss.geom), geography(ST_SetSRID(ST_MakePoint($2, $1), 4326))) * 0.000621371 -- Convert meters to miles
                         )) as stations
                 FROM nearest_motorway nm
                 LEFT JOIN service_stations ss ON nm.motorway = ss.motorway
