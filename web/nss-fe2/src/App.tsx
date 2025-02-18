@@ -17,6 +17,8 @@ interface StationFromAPI {
   WKT: string;
   Motorway: string;
   Distance: number;
+  Price1: number;
+  Price2: number;
 }
 
 export default function App() {
@@ -92,8 +94,8 @@ export default function App() {
         longitude: apiStation.Geom.Lon,
         motorway: apiStation.Motorway,
         distance: apiStation.Distance,
-        price_1: 0,
-        price_2: 0,
+        price_1: apiStation.Price1,
+        price_2: apiStation.Price2,
       }));
 
       setNextStation(mappedStations);
