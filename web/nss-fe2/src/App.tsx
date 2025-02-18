@@ -23,14 +23,16 @@ interface StationFromAPI {
 
 export default function App() {
   const [showLocationPrompt, setShowLocationPrompt] = useState(true);
-  const [selectedStation, setSelectedStation] = useState<ServiceStation | null>(null);
+  const [selectedStation, setSelectedStation] = useState<ServiceStation | null>(
+    null,
+  );
   const [locations, setLocations] = useState<[Location, Location] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nextStation, setNextStation] = useState<ServiceStation[] | null>(null);
 
   // Journey progress calculation
-  const currentDistance = 15;
+  const currentDistance = 10;
   const totalJourneyDistance = 100;
   const currentPosition = (currentDistance / totalJourneyDistance) * 100;
 
@@ -38,16 +40,21 @@ export default function App() {
     try {
       setLoading(true);
       setError(null);
-      
+
       // Get the second location after 500ms
       const [_, secondLocation] = await getLocationPair(500);
-      const locationPair: [Location, Location] = [firstLocation, secondLocation];
-      
+      const locationPair: [Location, Location] = [
+        firstLocation,
+        secondLocation,
+      ];
+
       setLocations(locationPair);
       setShowLocationPrompt(false);
       await handleFindNextStation(locationPair);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to get location pair");
+      setError(
+        err instanceof Error ? err.message : "Failed to get location pair",
+      );
       setShowLocationPrompt(true);
     } finally {
       setLoading(false);
@@ -74,33 +81,41 @@ export default function App() {
       };
 
       const response = await fetch(`${API_URL}/nss`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData?.message || response.statusText || "Failed to fetch next service station");
+        throw new Error(
+          errorData?.message ||
+            response.statusText ||
+            "Failed to fetch next service station",
+        );
       }
 
       const data: { stations: StationFromAPI[] } = await response.json();
-      const mappedStations: ServiceStation[] = data.stations.map(apiStation => ({
-        id: apiStation.WKT,
-        name: apiStation.Name,
-        latitude: apiStation.Geom.Lat,
-        longitude: apiStation.Geom.Lon,
-        motorway: apiStation.Motorway,
-        distance: apiStation.Distance,
-        price_1: apiStation.Price1,
-        price_2: apiStation.Price2,
-      }));
+      const mappedStations: ServiceStation[] = data.stations.map(
+        (apiStation) => ({
+          id: apiStation.WKT,
+          name: apiStation.Name,
+          latitude: apiStation.Geom.Lat,
+          longitude: apiStation.Geom.Lon,
+          motorway: apiStation.Motorway,
+          distance: apiStation.Distance,
+          price_1: apiStation.Price1,
+          price_2: apiStation.Price2,
+        }),
+      );
 
       setNextStation(mappedStations);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An unknown error occurred");
+      setError(
+        err instanceof Error ? err.message : "An unknown error occurred",
+      );
     } finally {
       setLoading(false);
     }
@@ -114,11 +129,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      <LocationPrompt 
-        isOpen={showLocationPrompt} 
-        onLocationGranted={handleLocationGranted} 
+      <LocationPrompt
+        isOpen={showLocationPrompt}
+        onLocationGranted={handleLocationGranted}
       />
-      
+
       {!showLocationPrompt && (
         <div className="container max-w-2xl mx-auto p-4 py-6 flex-1">
           <div className="flex items-center justify-between mb-8">
@@ -137,7 +152,9 @@ export default function App() {
               className="p-2 rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
               title="Refresh Data"
             >
-              <RefreshCcw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCcw
+                className={`w-5 h-5 ${loading ? "animate-spin" : ""}`}
+              />
             </button>
           </div>
 

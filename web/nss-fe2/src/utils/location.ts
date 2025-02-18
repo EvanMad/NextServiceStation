@@ -1,10 +1,10 @@
-import { Location, LocationError } from '../types/location';
+import { Location, LocationError } from "../types/location";
 
 export const getCurrentPosition = (): Promise<Location> => {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
       reject({
-        message: 'Geolocation is not supported by your browser',
+        message: "Geolocation is not supported by your browser",
         code: -1,
       } as LocationError);
       return;
@@ -18,16 +18,16 @@ export const getCurrentPosition = (): Promise<Location> => {
         });
       },
       (error) => {
-        let message = 'Failed to get location';
+        let message = "Failed to get location";
         switch (error.code) {
           case error.PERMISSION_DENIED:
-            message = 'Location permission denied';
+            message = "Location permission denied";
             break;
           case error.POSITION_UNAVAILABLE:
-            message = 'Location information unavailable';
+            message = "Location information unavailable";
             break;
           case error.TIMEOUT:
-            message = 'Location request timed out';
+            message = "Location request timed out";
             break;
         }
         reject({ message, code: error.code } as LocationError);
@@ -36,18 +36,20 @@ export const getCurrentPosition = (): Promise<Location> => {
         enableHighAccuracy: true,
         timeout: 10000,
         maximumAge: 0,
-      }
+      },
     );
   });
 };
 
-export const getLocationPair = async (delay: number = 500): Promise<[Location, Location]> => {
+export const getLocationPair = async (
+  delay: number = 500,
+): Promise<[Location, Location]> => {
   try {
     const firstLocation = await getCurrentPosition();
-    await new Promise(resolve => setTimeout(resolve, delay));
+    await new Promise((resolve) => setTimeout(resolve, delay));
     const secondLocation = await getCurrentPosition();
     return [firstLocation, secondLocation];
   } catch (error) {
     throw error;
   }
-}; 
+};

@@ -30,9 +30,9 @@ func HandleNSS(c *gin.Context, db *sql.DB) {
 
 	log.Printf("Received NSS request: %+v", req)
 
-	//Debug coords
-	//53.616683, -1.551628
-	//53.616568, -1.551672
+	// Debug coords
+	// 53.616683, -1.551628
+	// 53.616568, -1.551672
 	req.Loc0.Lat = 53.616683
 	req.Loc0.Lon = -1.551628
 	req.Loc1.Lat = 53.616568

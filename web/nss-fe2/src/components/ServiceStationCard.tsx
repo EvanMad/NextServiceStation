@@ -1,6 +1,6 @@
-import React from 'react';
-import { ServiceStation } from '../types/types';
-import { Fuel, Coffee, ShoppingBag } from 'lucide-react';
+import React from "react";
+import { ServiceStation } from "../types/types";
+import { Fuel, Coffee, ShoppingBag } from "lucide-react";
 
 interface ServiceStationCardProps {
   station: ServiceStation;
@@ -8,16 +8,21 @@ interface ServiceStationCardProps {
   onClick?: () => void;
 }
 
-export const ServiceStationCard: React.FC<ServiceStationCardProps> = ({ station, isSelected, onClick }) => {
+export const ServiceStationCard: React.FC<ServiceStationCardProps> = ({
+  station,
+  isSelected,
+  onClick,
+}) => {
   return (
     <div
       onClick={onClick}
-      className={`p-4 bg-white rounded-lg shadow-md ${isSelected ? 'border-2 border-blue-500' : ''}`}
+      className={`p-4 bg-white rounded-lg shadow-md ${isSelected ? "border-2 border-blue-500" : ""}`}
     >
       <h3 className="text-xl font-bold">{station.name}</h3>
       <p className="text-gray-500">{station.motorway}</p>
-      <p className="text-gray-600">Distance: {station.distance.toFixed(0)} miles</p>
-
+      <p className="text-gray-600">
+        Distance: {station.distance.toFixed(0)} miles
+      </p>
 
       <div className="flex items-center gap-4 text-sm">
         <div className="flex items-center gap-1">

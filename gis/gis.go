@@ -83,6 +83,9 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
 		for i := range stations {
 			query = `SELECT price_1, price_2 FROM fuel_prices WHERE service_station_name = $1;`
 			err = db.QueryRow(query, stations[i].Name).Scan(&stations[i].Price1, &stations[i].Price2)
+			if err != nil {
+				return Motorway{}, err
+			}
 		}
 	}
 

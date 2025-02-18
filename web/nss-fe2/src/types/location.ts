@@ -11,4 +11,4 @@ export interface LocationPair {
 export interface LocationError {
   message: string;
   code?: number;
-} 
+}
