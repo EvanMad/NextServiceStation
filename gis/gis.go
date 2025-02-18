@@ -77,6 +77,7 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
 			}
 			stations[i].Geom = point // Assign the Point struct
 		}
+
 	}
 
 	motorway.ServiceStations = stations

@@ -23,17 +23,6 @@ cursor.execute('''
     )
 ''')
 
-# Create the fuel_prices table
-cursor.execute('''
-    CREATE TABLE IF NOT EXISTS fuel_prices (
-        service_station_name TEXT,
-        site_id TEXT DEFAULT NULL,
-        price_1 REAL DEFAULT 0.0,
-        price_2 REAL DEFAULT 0.0,
-        FOREIGN KEY (service_station_name) REFERENCES service_stations(name)
-    )
-''')
-
 # Open and read the service_stations CSV file
 with open('service_stations.csv', mode='r') as file:
     csv_reader = csv.DictReader(file)
