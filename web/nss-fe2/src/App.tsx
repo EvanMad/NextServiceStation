@@ -4,14 +4,11 @@ import { ServiceStationCard } from "./components/ServiceStationCard";
 import { StationDetails } from "./components/StationDetails";
 import { Modal } from "./components/Modal";
 import { ServiceStation } from "./types/types";
+import { Location } from "./types/location";
 import { Navigation2, Circle, RefreshCcw } from "lucide-react";
+import { getLocationPair } from "./utils/location";
 
-interface Location {
-  latitude: number;
-  longitude: number;
-}
-
-interface StationFromAPI { // Define the type for the API response
+interface StationFromAPI {
   Name: string;
   Geom: {
     Lat: number;
@@ -23,11 +20,9 @@ interface StationFromAPI { // Define the type for the API response
 }
 
 export default function App() {
-  const [locationGranted, setLocationGranted] = useState(false);
-  const [selectedStation, setSelectedStation] = useState<ServiceStation | null>(
-    null,
-  );
-  const [locations, setLocations] = useState<Location[] | null>(null);
+  const [showLocationPrompt, setShowLocationPrompt] = useState(true);
+  const [selectedStation, setSelectedStation] = useState<ServiceStation | null>(null);
+  const [locations, setLocations] = useState<[Location, Location] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nextStation, setNextStation] = useState<ServiceStation[] | null>(null);
@@ -37,23 +32,32 @@ export default function App() {
   const totalJourneyDistance = 100;
   const currentPosition = (currentDistance / totalJourneyDistance) * 100;
 
-  const handleLocationGranted = async (locations: Location[]) => {
-    setLocations(locations);
-    setLocationGranted(true);
-    await handleFindNextStation(locations);
+  const handleLocationGranted = async (firstLocation: Location) => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Get the second location after 500ms
+      const [_, secondLocation] = await getLocationPair(500);
+      const locationPair: [Location, Location] = [firstLocation, secondLocation];
+      
+      setLocations(locationPair);
+      setShowLocationPrompt(false);
+      await handleFindNextStation(locationPair);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to get location pair");
+      setShowLocationPrompt(true);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleFindNextStation = async (locations: Location[]) => { // Expecting an array of locations
+  const handleFindNextStation = async (locations: [Location, Location]) => {
     try {
       setLoading(true);
       setError(null);
 
-      if (!locations || locations.length < 2) {
-        throw new Error("At least two locations are required.");
-      }
-
-      const [firstLocation, secondLocation] = locations; // Destructure safely
-
+      const [firstLocation, secondLocation] = locations;
       const API_URL = import.meta.env.VITE_API_URL;
 
       const requestBody = {
@@ -67,9 +71,7 @@ export default function App() {
         },
       };
 
-      const url = `${API_URL}/nss`;
-
-      const response = await fetch(url, {
+      const response = await fetch(`${API_URL}/nss`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -79,41 +81,43 @@ export default function App() {
 
       if (!response.ok) {
         const errorData = await response.json();
-        const errorMessage = errorData?.message || response.statusText || "Failed to fetch next service station";
-        throw new Error(errorMessage);
+        throw new Error(errorData?.message || response.statusText || "Failed to fetch next service station");
       }
 
-      const data: { stations: StationFromAPI[] } = await response.json(); // Type the response
-      const mappedStations: ServiceStation[] = data.stations.map(apiStation => ({  // Map to ServiceStation type
+      const data: { stations: StationFromAPI[] } = await response.json();
+      const mappedStations: ServiceStation[] = data.stations.map(apiStation => ({
+        id: apiStation.WKT,
         name: apiStation.Name,
         latitude: apiStation.Geom.Lat,
         longitude: apiStation.Geom.Lon,
         motorway: apiStation.Motorway,
         distance: apiStation.Distance,
-        // ... any other properties your ServiceStation type needs
+        price_1: 0,
+        price_2: 0,
       }));
 
       setNextStation(mappedStations);
-      console.log("Next stations data:", mappedStations);
-
     } catch (err) {
       setError(err instanceof Error ? err.message : "An unknown error occurred");
     } finally {
       setLoading(false);
     }
   };
-  // Handle refresh button click
-  const handleRefresh = () => {
+
+  const handleRefresh = async () => {
     if (locations) {
-      handleFindNextStation(locations);
+      await handleFindNextStation(locations);
     }
   };
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      {!locationGranted ? (
-        <LocationPrompt onLocationGranted={handleLocationGranted} />
-      ) : (
+      <LocationPrompt 
+        isOpen={showLocationPrompt} 
+        onLocationGranted={handleLocationGranted} 
+      />
+      
+      {!showLocationPrompt && (
         <div className="container max-w-2xl mx-auto p-4 py-6 flex-1">
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
@@ -125,13 +129,13 @@ export default function App() {
               </h1>
             </div>
 
-            {/* Refresh Button */}
             <button
               onClick={handleRefresh}
-              className="p-2 rounded-full bg-primary/10 text-primary hover:bg-primary/20"
+              disabled={loading}
+              className="p-2 rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
               title="Refresh Data"
             >
-              <RefreshCcw className="w-5 h-5" />
+              <RefreshCcw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} />
             </button>
           </div>
 
@@ -152,7 +156,6 @@ export default function App() {
 
           {!loading && locations && (
             <div className="relative">
-              {/* Journey Progress Indicator */}
               <div className="absolute left-0 top-0 bottom-0 w-10 flex flex-col items-center">
                 <div className="absolute top-0 bottom-0 w-0.5 left-1/2 -translate-x-1/2 overflow-hidden">
                   <div
@@ -246,11 +249,11 @@ export default function App() {
           Made by{" "}
           <a
             href="https://evanmadurai.co.uk"
-            className="text-primary hover:underline"
+            className="text-blue-300 hover:text-blue-200"
             target="_blank"
             rel="noopener noreferrer"
           >
-            evanmadurai.co.uk
+            Evan Madurai
           </a>
         </p>
       </footer>
