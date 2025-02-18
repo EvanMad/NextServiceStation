@@ -1,5 +1,5 @@
-import React from 'react';
-import { X } from 'lucide-react';
+import React from "react";
+import { X } from "lucide-react";
 
 interface ModalProps {
   isOpen: boolean;
@@ -19,9 +19,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children }) => {
         >
           <X className="w-5 h-5" />
         </button>
-        <div className="p-6">
-          {children}
-        </div>
+        <div className="p-6">{children}</div>
       </div>
     </div>
   );

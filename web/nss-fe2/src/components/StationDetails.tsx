@@ -1,6 +1,12 @@
-import React from 'react';
-import { ServiceStation } from '../types/types';
-import { Fuel, Coffee, ShoppingBag, BatteryCharging, Hotel } from 'lucide-react';
+import React from "react";
+import { ServiceStation } from "../types/types";
+import {
+  Fuel,
+  Coffee,
+  ShoppingBag,
+  BatteryCharging,
+  Hotel,
+} from "lucide-react";
 
 interface StationDetailsProps {
   station: ServiceStation;
@@ -33,7 +39,7 @@ export const StationDetails: React.FC<StationDetailsProps> = ({ station }) => {
             </div>
           </div>
         </div> */}
-{/* 
+        {/* 
         <div className="bg-gray-50 p-4 rounded-lg">
           <h3 className="font-semibold mb-2">Facilities</h3>
           <div className="flex flex-wrap gap-2">

@@ -1,10 +1,18 @@
 import requests
-import sqlite3
 import json
+import psycopg2
 from geopy.distance import geodesic
+import os
+from dotenv import load_dotenv
+from pydantic import BaseModel
+from typing import Optional
 
 
-# List of retailers and their respective URLs
+# Load environment variables
+dotenv_path = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
+load_dotenv(dotenv_path)
+
+# Retailer URLs (same as before)
 retailers = {
     "Applegreen UK": "https://applegreenstores.com/fuel-prices/data.json",
     "Ascona Group": "https://fuelprices.asconagroup.co.uk/newfuel.json",
@@ -23,18 +31,93 @@ retailers = {
     "Tesco": "https://www.tesco.com/fuel_prices/fuel_prices_data.json"
 }
 
-def scrape_JSON():
-    # Initialize an empty list to store all the fuel price data
-    all_fuel_data = []
+class Point(BaseModel):
+    lat: float
+    lon: float
 
-    # Loop through the retailer URLs, fetch their data, and combine them
+class FuelStation(BaseModel):
+    service_station_name: str
+    site_id : str
+    price_1 : float
+    price_2 : float
+
+class ServiceStation(BaseModel):
+    name : str
+    wkt : str
+    motorway : str
+    pt : Optional[Point]
+
+def calculate_distance(pt0 : Point, pt1 : Point) -> float:
+    try:
+        # Wires are absolutley crossed here lol it's so stupid
+        point1 = (pt0.lat, pt0.lon)
+        point2 = (pt1.lon, pt1.lat)
+        distance = geodesic(point1, point2).km
+        return distance
+    except ValueError: # handles if the lat/long are not numeric
+        print("Invalid latitude or longitude.  Must be numeric.")
+        return None
+    except Exception as e: # Catches other potential errors like type errors.
+        print(f"An unexpected error occurred: {e}")
+        return None
+
+
+def TextToPoint(text: str) -> Point:
+    try:
+        text = text.replace("POINT(", "").replace(")", "")
+
+        lat_str, lon_str = text.split()
+
+        lat = float(lat_str)
+        lon = float(lon_str)
+
+        return Point(lat=lat, lon=lon)
+
+    except (ValueError, AttributeError):
+        raise ValueError("Invalid POINT format.  Expected POINT(lat lon).")
+
+
+def create_table() -> None:
+    conn = connect_db()
+    cursor = conn.cursor()
+    # Create the fuel_prices table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS fuel_prices (
+            service_station_name TEXT,
+            site_id TEXT DEFAULT NULL,
+            price_1 REAL DEFAULT 0.0,
+            price_2 REAL DEFAULT 0.0,
+            FOREIGN KEY (service_station_name) REFERENCES service_stations(name)
+        )
+    ''')
+    conn.commit()
+    print("table created")
+
+def connect_db():
+    host = os.getenv("POSTGRES_HOST")
+    user = os.getenv("POSTGRES_USER")
+    password = os.getenv("POSTGRES_PASSWORD")
+    dbname = os.getenv("POSTGRES_DBNAME")
+    sslmode = os.getenv("POSTGRES_SSLMODE")
+
+    conn_str = f"host={host} user={user} password={password} dbname={dbname} sslmode={sslmode}"
+
+    if not all([host, user, password, dbname, sslmode]):
+        raise ValueError("Missing one or more required PostgreSQL environment variables.")
+
+    try:
+        conn = psycopg2.connect(conn_str)
+        return conn
+    except psycopg2.Error as e:
+        print(f"Error connecting to database: {e}")
+        raise
+
+def scrape_JSON() -> None:
+    all_fuel_data = []
     for retailer, url in retailers.items():
         try:
-            # Fetch the data from the URL
             response = requests.get(url)
             data = response.json()
-
-            # Process the stations data for this retailer
             for station in data.get('stations', []):
                 fuel_data = {
                     "retailer": retailer,
@@ -46,127 +129,86 @@ def scrape_JSON():
                     "longitude": station.get("location", {}).get("longitude"),
                     "prices": station.get("prices", {})
                 }
-                # Add this station's data to the combined list
                 all_fuel_data.append(fuel_data)
-
         except Exception as e:
             print(f"Error fetching data from {retailer}: {e}")
 
-    # Combine the data into a final JSON structure
     combined_data = {
-        "last_updated": "01/12/2024 00:00:00",  # This can be dynamically set if needed
+        "last_updated": "01/12/2024 00:00:00",  # Or make this dynamic
         "stations": all_fuel_data
     }
 
-    # Print or save the combined JSON data
     with open('combined_fuel_prices.json', 'w') as outfile:
         json.dump(combined_data, outfile, indent=4)
+    print("Combined fuel prices data saved to 'combined_fuel_prices.json'.")
 
-    print("Combined fuel prices data has been saved to 'combined_fuel_prices.json'.")
 
-def get_price(site_id, combined_data):
-    
+def get_price(site_id : str, combined_data : dict):
     for station in combined_data.get('stations', []):
         if station.get('site_id') == site_id:
             return station.get("prices")
-
-def get_nearest_site(lat, lon, combined_data):
-    """
-    Finds the nearest site from the combined data based on user's latitude and longitude.
-
-    Parameters:
-        lat (float): Latitude of the user.
-        long (float): Longitude of the user.
-        combined_data (dict): The JSON data containing all station information.
-
-    Returns:
-        site_id (str) : site ID
-    """
-    try:
-        # Ensure combined_data contains stations
-        stations = combined_data.get("stations", [])
-        if not stations:
-            return {"error": "No stations found in the provided data."}
-
-        user_location = (lat, lon)
-        nearest_station = None
-        shortest_distance = 999999
-
-        # Iterate through all stations to find the closest
-        for station in stations:
-            station_lat = station.get("latitude")
-            station_long = station.get("longitude")
-
-            # Skip stations with missing location data
-            if station_lat is None or station_long is None:
-                continue
-
-            station_location = (station_lat, station_long)
-            distance = geodesic(user_location, station_location).kilometers
-
-            if distance < shortest_distance:
-                shortest_distance = distance
-                nearest_station = station
-
-        # If a nearest station is found, return its details
-        if nearest_station:
-            return nearest_station.get("site_id")
-        else:
-            return None
-
-    except Exception as e:
-        return {"error": str(e)}
+    return None
 
 
-def fill_sites(combined_data):
-    conn = sqlite3.connect('../motorways.db')
+def fill_sites(combined_data : dict):
+    conn = connect_db()
     cursor = conn.cursor()
-    
-    cursor.execute("SELECT name, latitude, longitude FROM service_stations")
-    stations = cursor.fetchall()  # Returns a list of tuples: (name, latitude, longitude)
-    for station in stations:
-        name = station[0]
-        lat = station[1]
-        lon = station[2]
-        
-        
-        nearest_site_id = get_nearest_site(lat, lon, combined_data)
-        if nearest_site_id:
-            cursor.execute('''
-                        UPDATE fuel_prices
-                        SET site_id = ?
-                        WHERE service_station_name = ?
-                    ''', (nearest_site_id, name))
+
+    cursor.execute("SELECT name, ST_AsText(geom), motorway FROM service_stations")
+    stations = cursor.fetchall()
+    for s in stations:
+        station : ServiceStation = ServiceStation(name=s[0], wkt=s[1], motorway=s[2], pt=None)
+        station.pt = TextToPoint(station.wkt)
+        closest_fuel : FuelStation = find_lowest_distance(combined_data, station.pt)
+
+        cursor.execute('''
+            INSERT INTO fuel_prices (service_station_name, site_id, price_1, price_2)
+            VALUES (%s, %s, %s, %s)
+        ''', (station.name, closest_fuel.site_id, closest_fuel.price_1, closest_fuel.price_2))
+
+        print("Writing {0} for {1}".format(station.name, closest_fuel.site_id))
 
     conn.commit()
-    conn.close()
 
-def fill_price_data(combined_data):
-    conn = sqlite3.connect('../motorways.db')
-    cursor = conn.cursor()
-    
-    cursor.execute("SELECT site_id FROM fuel_prices")
-    sites = cursor.fetchall()  # Returns a list of tuples: (name, latitude, longitude)
-    for site in sites:
-        site_id = site[0]
-        
-        
-        prices = get_price(site_id, combined_data)
-        if prices:
-            cursor.execute('''
-                        UPDATE fuel_prices
-                        SET price_1 = ?, price_2 = ?
-                        WHERE site_id = ?
-                    ''', (prices.get('E10', 0), prices.get('B7', 0), site_id))
+    if conn:
+        cursor.close()
+        conn.close()
 
-    conn.commit()
-    conn.close()
-            
+def find_lowest_distance(combined_data : dict, pt : Point) -> FuelStation:
+    shortest : int = 9999999
+    closest_station : FuelStation = None
+    for station in combined_data.get('stations', []):
+        lat = (station.get("latitude"))
+        lon = (station.get("longitude"))
+
+        if lat == 0.0 or lon == 0.0:
+            continue
+
+        station_pt : Point = Point(lat=lat, lon=lon)
+        distance : float = calculate_distance(station_pt, pt)
+        if distance < shortest:
+            shortest = distance
+            closest_station = station
+
+    site_id = str(closest_station.get('site_id'))
+    price_1 = float(closest_station.get('prices').get('E10'))
+    price_2 = float(closest_station.get('prices').get('B7'))
+    ss = FuelStation(
+        service_station_name="test",
+        site_id=site_id,
+        price_1=price_1,
+        price_2=price_2
+    )
+    return ss
+
+
 if __name__ == "__main__":
-    #scrape_JSON()
+    # scrape_JSON()
 
     with open("combined_fuel_prices.json", "r") as file:
         combined_data = json.load(file)
-    
+#     print(combined_data)
+
+    create_table()
     fill_sites(combined_data)
-    fill_price_data(combined_data)
+#     fill_price_data(combined_data)

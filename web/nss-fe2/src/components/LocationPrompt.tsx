@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
-import { MapPin, AlertCircle } from 'lucide-react';
-import { Location, LocationError } from '../types/location';
-import { getCurrentPosition } from '../utils/location';
+import React, { useState } from "react";
+import { MapPin, AlertCircle } from "lucide-react";
+import { Location, LocationError } from "../types/location";
+import { getCurrentPosition } from "../utils/location";
 
 interface LocationPromptProps {
   onLocationGranted: (location: Location) => void;
   isOpen: boolean;
 }
 
-export const LocationPrompt: React.FC<LocationPromptProps> = ({ onLocationGranted, isOpen }) => {
+export const LocationPrompt: React.FC<LocationPromptProps> = ({
+  onLocationGranted,
+  isOpen,
+}) => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -21,7 +24,9 @@ export const LocationPrompt: React.FC<LocationPromptProps> = ({ onLocationGrante
       onLocationGranted(location);
     } catch (err) {
       const error = err as LocationError;
-      setError(error.message || 'Failed to get your location. Please try again.');
+      setError(
+        error.message || "Failed to get your location. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -35,7 +40,8 @@ export const LocationPrompt: React.FC<LocationPromptProps> = ({ onLocationGrante
         <MapPin className="w-12 h-12 mx-auto mb-4 text-primary" />
         <h2 className="text-xl font-bold mb-2">Share Your Location</h2>
         <p className="text-gray-600 mb-4">
-          We need your location to show you nearby service stations along your route
+          We need your location to show you nearby service stations along your
+          route
         </p>
 
         {error && (
@@ -56,7 +62,7 @@ export const LocationPrompt: React.FC<LocationPromptProps> = ({ onLocationGrante
               Getting Location...
             </span>
           ) : (
-            'Allow Location Access'
+            "Allow Location Access"
           )}
         </button>
       </div>

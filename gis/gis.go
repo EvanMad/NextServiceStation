@@ -26,6 +26,8 @@ type ServiceStation struct {
 	WKT      string  `db:"wkt"`
 	Motorway string  `db:"motorway"`
 	Distance float64 // Not got from DB
+	Price1   float64
+	Price2   float64
 }
 
 func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, error) {
@@ -76,6 +78,14 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
 				return Motorway{}, fmt.Errorf("error converting WKT to point: %w", err)
 			}
 			stations[i].Geom = point // Assign the Point struct
+		}
+
+		for i := range stations {
+			query = `SELECT price_1, price_2 FROM fuel_prices WHERE service_station_name = $1;`
+			err = db.QueryRow(query, stations[i].Name).Scan(&stations[i].Price1, &stations[i].Price2)
+			if err != nil {
+				return Motorway{}, err
+			}
 		}
 	}
 
