@@ -94,7 +94,7 @@ def create_table() -> None:
     print("table created")
 
 def connect_db():
-    host = os.getenv("POSTGRES_HOST")
+    host = "localhost"
     user = os.getenv("POSTGRES_USER")
     password = os.getenv("POSTGRES_PASSWORD")
     dbname = os.getenv("POSTGRES_DBNAME")
