@@ -1,0 +1,1133 @@
+{
+    "Annandale_Water": {
+        "restaurants": [
+            "The Breakfast Kitchen",
+            "Chozen Noodle",
+            "Cornish Bakery",
+            "Costa Coffee",
+            "McDonald's",
+            "Costa Express",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
+    "Baldock": {
+        "restaurants": [
+            "Chopstix Noodle Bar",
+            "Deep Blue Fish & Chips",
+            "El Mexicana",
+            "German Doner Kebab",
+            "Greggs",
+            "KFC",
+            "McDonald's",
+            "Starbucks",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "Mobilise",
+            "WHSmith"
+        ]
+    },
+    "Beaconsfield": {
+        "restaurants": [
+            "Chopstix Noodle Bar",
+            "El Mexicana with Don Churro",
+            "Greggs",
+            "J D Wetherspoon (The Hope & Champion)",
+            "KFC",
+            "LEON",
+            "McDonald's",
+            "Nando's",
+            "PizzaExpress",
+            "Starbucks",
+            "Tapori",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Starbucks Drive Thru"
+        ],
+        "shops": [
+            "M&S Food",
+            "Top Gift",
+            "WHSmith"
+        ]
+    },
+    "Birch": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "KFC",
+            "Pret A Manger",
+            "Tango Ice Blast",
+            "Costa Drive Thru"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Birchanger_Green": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "Pret A Manger",
+            "Starbucks",
+            "Subway",
+            "Taco Bell",
+            "The Good Breakfast",
+            "f'real Milkshakes",
+            "Jolly Rancher Slush",
+            "Krispy Kreme",
+            "Starbucks on the Go",
+            "Starbucks Drive Thru"
+        ],
+        "shops": [
+            "Little Waitrose & Partners",
+            "Top Gift",
+            "WHSmith"
+        ]
+    },
+    "Blackburn_with_Darwen": {
+        "restaurants": [
+            "Costa Coffee",
+            "Chopstix Noodle Bar",
+            "Greggs",
+            "McDonald's Drive Thru"
+        ],
+        "shops": [
+            "none"
+        ]
+    },
+    "Bothwell": {
+        "restaurants": [
+            "Costa Coffee",
+            "Costa Express"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
+    "Bridgwater": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Burton-in-Kendal": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "Tango Ice Blast"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Burtonwood": {
+        "restaurants": [
+            "KFC",
+            "Starbucks",
+            "Krispy Kreme",
+            "Starbucks on the Go",
+            "Yorkshire Tea"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
+    "Charnock_Richard": {
+        "restaurants": [
+            "Burger King",
+            "KFC",
+            "Starbucks",
+            "Subway",
+            "The Good Breakfast",
+            "Krispy Kreme",
+            "Starbucks on the Go"
+        ],
+        "shops": [
+            "Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
+    "Cherwell_Valley": {
+        "restaurants": [
+            "Burger King",
+            "Chow",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Tango Ice Blast",
+            "Urban Legend Doughnuts",
+            "Costa Drive Thru"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "Top Gift",
+            "VapeVroom",
+            "WHSmith"
+        ]
+    },
+    "Chester": {
+        "restaurants": [
+            "Chozen Noodle",
+            "Costa Coffee",
+            "The Garden Square Deli",
+            "LEON",
+            "McDonald's Drive Thru",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "Skwishee Iced Drinks",
+            "Costa Drive Thru"
+        ],
+        "shops": [
+            "Phone Tech",
+            "SPAR",
+            "WHSmith"
+        ]
+    },
+    "Chieveley": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Tango Ice Blast",
+            "Urban Legend Doughnuts"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Clacket_Lane": {
+        "restaurants": [
+            "Chozen Noodle",
+            "Costa Coffee",
+            "LEON",
+            "McDonald's",
+            "Costa Express",
+            "Krispy Kreme",
+            "Skwishee Iced Drinks",
+            "Costa Drive Thru",
+            "Fresh Food Cafe",
+            "Coco di Mama",
+            "Urban Legend Doughnuts"
+        ],
+        "shops": [
+            "Phone Tech",
+            "WHSmith",
+            "SPAR"
+        ]
+    },
+    "Corley": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "Starbucks",
+            "Subway",
+            "The Good Breakfast",
+            "f'real Milkshakes",
+            "Jolly Rancher Slush",
+            "Krispy Kreme",
+            "The Phat Pasty Co.",
+            "Rollover",
+            "Starbucks on the Go",
+            "Starbucks Drive Thru"
+        ],
+        "shops": [
+            "Top Gift",
+            "Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
+    "Cullompton": {
+        "restaurants": [
+            "Costa Coffee",
+            "McDonald's",
+            "Warrens Bakery",
+            "Costa Express"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
+    "Durham": {
+        "restaurants": [
+            "Costa Coffee",
+            "McDonald's Drive Thru",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
+    "Exeter": {
+        "restaurants": [
+            "Burger King",
+            "Chow",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "West Cornwall Pasty Co.",
+            "Costa Drive Thru",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Tango Ice Blast"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Ferrybridge": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Tango Ice Blast"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Fleet": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "PizzaExpress",
+            "Pret A Manger",
+            "Starbucks",
+            "Subway",
+            "The Good Breakfast",
+            "f'real Milkshakes",
+            "Jolly Rancher Slush",
+            "Krispy Kreme",
+            "The Phat Pasty Co.",
+            "Rollover",
+            "Starbucks on the Go",
+            "Starbucks Drive Thru"
+        ],
+        "shops": [
+            "Little Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
+    "Frankley": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "Tango Ice Blast",
+            "KFC"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Gloucester": {
+        "restaurants": [
+            "Kitchen",
+            "Outdoor Kitchen (seasonal opening)",
+            "Quick Kitchen",
+            "Quick Coffee"
+        ],
+        "shops": [
+            "Farm Shop",
+            "Butchers Counter",
+            "Cheese Counter",
+            "Deli Counter",
+            "Gelato Counter",
+            "Patisserie",
+            "Virtual Fishmonger"
+        ]
+    },
+    "Gordano": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "The Phat Pasty Co. (seasonal opening)",
+            "Starbucks",
+            "Subway",
+            "The Good Breakfast",
+            "f'real Milkshakes",
+            "Jolly Rancher Slush",
+            "Krispy Kreme",
+            "Rollover",
+            "Starbucks on the Go",
+            "Starbucks Drive Thru"
+        ],
+        "shops": [
+            "Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
+    "Gretna_Green": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "Starbucks",
+            "The Good Breakfast",
+            "f'real Milkshakes",
+            "Jolly Rancher Slush",
+            "Krispy Kreme",
+            "The Phat Pasty Co.",
+            "Rollover",
+            "Starbucks on the Go"
+        ],
+        "shops": [
+            "Canny Scot Shop",
+            "Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
+    "Hamilton": {
+        "restaurants": [
+            "Costa Coffee",
+            "McDonald's",
+            "Costa Express",
+            "Costa Drive Thru"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
+    "Hartshead_Moor": {
+        "restaurants": [
+            "Starbucks",
+            "Subway",
+            "Krispy Kreme",
+            "Starbucks on the Go",
+            "Starbucks Drive Thru",
+            "KFC",
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "The Good Breakfast"
+        ],
+        "shops": [
+            "WHSmith",
+            "Waitrose & Partners"
+        ]
+    },
+    "Heston": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Costa Express",
+            "Krispy Kreme",
+            "KFC",
+            "f'real Milkshakes"
+        ],
+        "shops": [
+            "M4 Mobile Phone Accessories",
+            "WHSmith",
+            "M&S Simply Food"
+        ]
+    },
+    "Hilton_Park": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Tango Ice Blast"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "Phone Tech",
+            "WHSmith"
+        ]
+    },
+    "Hopwood_Park": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "Starbucks",
+            "Subway",
+            "The Good Breakfast",
+            "f'real Milkshakes",
+            "Jolly Rancher Slush",
+            "Krispy Kreme",
+            "The Phat Pasty Co.",
+            "Rollover",
+            "Starbucks on the Go",
+            "Starbucks Drive Thru"
+        ],
+        "shops": [
+            "Little Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
+    "Keele": {
+        "restaurants": [
+            "Burger King",
+            "KFC",
+            "Starbucks",
+            "Subway",
+            "The Good Breakfast",
+            "Krispy Kreme",
+            "Starbucks on the Go",
+            "Starbucks Drive Thru"
+        ],
+        "shops": [
+            "Top Gift",
+            "Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
+    "Killington_Lake": {
+        "restaurants": [
+            "Costa Coffee",
+            "McDonald's",
+            "Costa Express",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
+    "Kinross": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Tango Ice Blast"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Lancaster_(Forton)": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Tango Ice Blast"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "Top Gift",
+            "WHSmith"
+        ]
+    },
+    "Leicester_Forest_East": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "Starbucks",
+            "Subway",
+            "Taco Bell",
+            "The Good Breakfast",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "Starbucks on the Go",
+            "Starbucks Drive Thru"
+        ],
+        "shops": [
+            "Top Gift",
+            "Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
+    "Leigh_Delamere": {
+        "restaurants": [
+            "Burger King",
+            "Chow",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Tango Ice Blast",
+            "Burger King Drive Thru"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "Top Gift",
+            "WHSmith",
+            "Traveller",
+            "Cotton Traders"
+        ]
+    },
+    "Maidstone": {
+        "restaurants": [
+            "Chozen Noodle",
+            "Costa Coffee",
+            "LEON",
+            "McDonald's Drive Thru",
+            "Costa Express",
+            "Krispy Kreme",
+            "Costa Drive Thru"
+        ],
+        "shops": [
+            "Phone Tech",
+            "WHSmith"
+        ]
+    },
+    "Medway": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Costa Express",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Membury": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "Starbucks",
+            "f'real Milkshakes",
+            "Jolly Rancher Slush",
+            "Krispy Kreme",
+            "Starbucks on the Go",
+            "Starbucks Drive Thru",
+            "The Good Breakfast",
+            "Subway"
+        ],
+        "shops": [
+            "WHSmith",
+            "Little Waitrose & Partners",
+            "Top Gift",
+            "Waitrose & Partners"
+        ]
+    },
+    "Newport_Pagnell": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "Starbucks",
+            "Starbucks Drive Thru",
+            "Subway",
+            "The Good Breakfast",
+            "f'real Milkshakes",
+            "Jolly Rancher Slush",
+            "Krispy Kreme",
+            "The Phat Pasty Co.",
+            "Rollover",
+            "Starbucks on the",
+            "Starbucks Drive Thru"
+        ],
+        "shops": [
+            "Top Gift",
+            "Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
+    "Northampton": {
+        "restaurants": [
+            "Coco di Mama",
+            "Costa Coffee",
+            "Fresh Food Caf\u00e9",
+            "McDonald's",
+            "Costa Express",
+            "Krispy Kreme",
+            "Costa Drive Thru",
+            "f'real Milkshakes",
+            "LEON",
+            "McDonald's Drive Thru"
+        ],
+        "shops": [
+            "Phone Tech",
+            "WHSmith",
+            "SPAR"
+        ]
+    },
+    "Norton_Canes": {
+        "restaurants": [
+            "Chozen Noodle",
+            "Coco di Mama",
+            "Costa Coffee",
+            "Fresh Food Caf\u00e9",
+            "LEON",
+            "McDonald's",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "Costa Drive Thru"
+        ],
+        "shops": [
+            "Phone Tech",
+            "SPAR",
+            "WHSmith"
+        ]
+    },
+    "Pease_Pottage": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Tango Ice Blast"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Reading": {
+        "restaurants": [
+            "Burger King",
+            "Chow",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Tango Ice Blast",
+            "Urban Legend Doughnuts",
+            "Costa Drive Thru"
+        ],
+        "shops": [
+            "M&S Food",
+            "WHSmith",
+            "Phone Tech"
+        ]
+    },
+    "Rivington": {
+        "restaurants": [
+            "Burger King",
+            "Greggs",
+            "Starbucks",
+            "Subway",
+            "Calippo Slush",
+            "Rollover",
+            "Skwishee Iced Drinks",
+            "Starbucks on the",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "SPAR"
+        ]
+    },
+    "Rownhams": {
+        "restaurants": [
+            "Costa Coffee",
+            "McDonald's",
+            "Costa Express",
+            "Krispy Kreme",
+            "Costa Drive Thru",
+            "Chozen Noodle",
+            "McDonald's Drive Thru",
+            "LEON",
+            "Skwishee Iced Drinks"
+        ],
+        "shops": [
+            "WHSmith",
+            "Phone Tech",
+            "SPAR"
+        ]
+    },
+    "Sandbach": {
+        "restaurants": [
+            "Costa Coffee",
+            "Fresh Food Caf\u00e9",
+            "McDonald's",
+            "Costa Express",
+            "Krispy Kreme",
+            "Costa Drive Thru",
+            "Skwishee Iced Drinks",
+            "f'real Milkshakes",
+            "Coco di Mama",
+            "Chozen Noodle"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
+    "Skelton_Lake": {
+        "restaurants": [
+            "Benito's",
+            "Chopstix Noodle Bar",
+            "Greggs",
+            "KFC",
+            "LEON",
+            "McDonald's",
+            "Nando's",
+            "PizzaExpress",
+            "Starbucks",
+            "The Good Breakfast",
+            "Lavazza 2Go",
+            "M&S Coffee to Go"
+        ],
+        "shops": [
+            "M&S Food",
+            "Top Gift",
+            "Urban Express"
+        ]
+    },
+    "Southwaite": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "Tango Ice Blast",
+            "West Cornwall Pasty Co.",
+            "KFC"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Stirling": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Costa Express",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Strensham": {
+        "restaurants": [
+            "Chozen Noodle",
+            "Cornish Bakery",
+            "Costa Coffee",
+            "Fresh Food Caf\u00e9",
+            "LEON",
+            "McDonald's",
+            "Costa Express",
+            "Krispy Kreme",
+            "Skwishee Iced Drinks",
+            "Costa Drive Thru",
+            "f'real Milkshakes",
+            "Chicago Town Pizza"
+        ],
+        "shops": [
+            "Cotton Traders",
+            "Phone Tech",
+            "SPAR",
+            "WHSmith"
+        ]
+    },
+    "Swansea": {
+        "restaurants": [
+            "McDonald's"
+        ]
+    },
+    "Tamworth": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "Costa Express",
+            "f'real Milkshakes",
+            "M&S Coffee to Go",
+            "Krispy Kreme",
+            "Tango Ice Blast"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Taunton_Deane": {
+        "restaurants": [
+            "Chozen Noodle\u00a0(seasonal opening)",
+            "Cornish Bakery\u00a0(seasonal opening)",
+            "Costa Coffee",
+            "McDonald's",
+            "Costa Express",
+            "Krispy Kreme",
+            "Costa Drive Thru",
+            "Fresh Food Café"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
+    "Telford": {
+        "restaurants": [
+            "Burger King",
+            "Starbucks",
+            "f'real Milkshakes",
+            "Hershey's Freeze",
+            "Jolly Rancher Slush",
+            "Krispy Kreme",
+            "The Phat Pasty Co.",
+            "Reese's Freeze",
+            "Rollover",
+            "Starbucks on the Go"
+        ],
+        "shops": [
+            "Shop",
+            "Waitrose & Partners"
+        ]
+    },
+    "Thurrock": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Costa Express",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "Phone Tech",
+            "WHSmith"
+        ]
+    },
+    "Tibshelf": {
+        "restaurants": [
+            "Coco di Mama",
+            "Costa Coffee",
+            "Fresh Food Caf\u00e9",
+            "McDonald's",
+            "Costa Express",
+            "Krispy Kreme",
+            "Costa Drive Thru"
+        ],
+        "shops": [
+            "Phone Tech",
+            "WHSmith",
+            "SPAR"
+        ]
+    },
+    "Toddington": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Urban Legend Doughnuts",
+            "Costa Drive Thru",
+            "West Cornwall Pasty Co.",
+            "Tango Ice Blast",
+            "Pret A Manger"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith",
+            "Top Gift"
+        ]
+    },
+    "Trowell": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Tango Ice Blast"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "Phone Tech",
+            "WHSmith"
+        ]
+    },
+    "Watford_Gap": {
+        "restaurants": [
+            "Chozen Noodle",
+            "Costa Coffee",
+            "McDonald's",
+            "Costa Express",
+            "Krispy Kreme",
+            "Costa Drive Thru",
+            "Fresh Food Caf\u00e9",
+            "f'real Milkshakes",
+            "LEON",
+            "The Garden Square Deli",
+            "Coco di Mama"
+        ],
+        "shops": [
+            "Phone Tech",
+            "WHSmith"
+        ]
+    },
+    "Wetherby": {
+        "restaurants": [
+            "Burger King",
+            "Chow",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
+            "f'real  Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go",
+            "Tango Ice Blast",
+            "Costa Drive Thru"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "Top Gift",
+            "WHSmith"
+        ]
+    },
+    "Winchester": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "Tango Ice Blast",
+            "West Cornwall Pasty Co.",
+            "Pret A Manger"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Woodall": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "Starbucks",
+            "Subway",
+            "The Good Breakfast",
+            "Jolly Rancher Slush",
+            "Krispy Kreme",
+            "Starbucks on the",
+            "Starbucks Drive Thru",
+            "Hershey's Freeze",
+            "Reese's Freeze",
+            "The Phat Pasty Co.",
+            "Rollover",
+            "f'real Milkshakes"
+        ],
+        "shops": [
+            "WHSmith",
+            "Top Gift",
+            "Waitrose & Partners"
+        ]
+    },
+    "Woolley_Edge": {
+        "restaurants": [
+            "on both sides: Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Costa Express",
+            "f'real Milkshakes",
+            "Krispy Kreme",
+            "Tango Ice Blast",
+            "M&S Coffee to Go"
+        ],
+        "shops": [
+            "WHSmith",
+            "M&S Simply Food"
+        ]
+    }
+}
