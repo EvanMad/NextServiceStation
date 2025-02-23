@@ -19,6 +19,10 @@ interface StationFromAPI {
   Distance: number;
   Price1: number;
   Price2: number;
+  facilities: {
+    facility_type: string;
+    facility_name: string;
+  }[];
 }
 
 export default function App() {
@@ -108,6 +112,7 @@ export default function App() {
           distance: apiStation.Distance,
           price_1: apiStation.Price1,
           price_2: apiStation.Price2,
+          facilities: apiStation.facilities,
         }),
       );
 

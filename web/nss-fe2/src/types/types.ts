@@ -5,13 +5,20 @@ export interface ServiceStation {
   distance: number;
   price_1: number;
   price_2: number;
-  // facilities: string[];
+  latitude: number;
+  longitude: number;
+  facilities: Facility[];
   // fuelPrices: {
   //   unleaded: number;
   //   diesel: number;
   //   premium: number;
   // };
   // amenities: string[];
+}
+
+export interface Facility {
+  facility_type: string;
+  facility_name: string;
 }
 
 export interface Location {
