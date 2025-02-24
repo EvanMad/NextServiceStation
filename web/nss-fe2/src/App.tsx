@@ -133,20 +133,20 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex flex-col">
       <LocationPrompt
         isOpen={showLocationPrompt}
         onLocationGranted={handleLocationGranted}
       />
 
       {!showLocationPrompt && (
-        <div className="container max-w-2xl mx-auto p-4 py-6 flex-1">
-          <div className="flex items-center justify-between mb-8">
+        <div className="container max-w-2xl mx-auto p-4 py-8 flex-1">
+          <div className="flex items-center justify-between mb-10 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-full bg-primary/10">
-                <Navigation2 className="w-5 h-5 text-primary" />
+              <div className="p-2.5 rounded-full bg-primary/10 shadow-inner">
+                <Navigation2 className="w-6 h-6 text-primary" />
               </div>
-              <h1 className="text-2xl font-semibold">
+              <h1 className="text-2xl font-bold text-gray-800">
                 NextServiceStation.co.uk
               </h1>
             </div>
@@ -154,7 +154,7 @@ export default function App() {
             <button
               onClick={handleRefresh}
               disabled={loading}
-              className="p-2 rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow transition-all duration-200"
               title="Refresh Data"
             >
               <RefreshCcw
@@ -164,23 +164,24 @@ export default function App() {
           </div>
 
           {loading && (
-            <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto" />
-              <p className="mt-4 text-muted-foreground">
-                Finding service stations...
+            <div className="text-center py-16 bg-white rounded-2xl shadow-sm border border-gray-100">
+              <div className="animate-spin rounded-full h-10 w-10 border-2 border-gray-200 border-t-primary mx-auto" />
+              <p className="mt-6 text-gray-600 font-medium">
+                Finding service stations nearby...
               </p>
             </div>
           )}
 
           {error && (
-            <div className="bg-destructive/10 text-destructive px-4 py-3 rounded-lg">
-              {error}
+            <div className="bg-destructive/10 text-destructive px-5 py-4 rounded-xl border border-destructive/20 shadow-sm mb-6">
+              <div className="font-medium">An error occurred</div>
+              <div className="text-sm mt-1">{error}</div>
             </div>
           )}
 
           {!loading && locations && (
             <div className="relative">
-              <div className="absolute left-0 top-0 bottom-0 w-10 flex flex-col items-center">
+              <div className="absolute left-0 top-0 bottom-0 w-12 flex flex-col items-center">
                 <div className="absolute top-0 bottom-0 w-0.5 left-1/2 -translate-x-1/2 overflow-hidden">
                   <div
                     className="absolute inset-0 bg-gradient-to-b from-transparent via-gray-300 to-transparent"
@@ -203,22 +204,22 @@ export default function App() {
 
                 <div className="absolute top-0 left-0 right-0 h-full">
                   <div
-                    className="absolute w-6 h-6 flex items-center justify-center z-10"
+                    className="absolute w-10 h-10 flex items-center justify-center z-10"
                     style={{
                       top: `${currentPosition}%`,
                       left: "50%",
                       transform: "translate(-50%, -50%)",
                     }}
                   >
-                    <div className="w-4 h-4 bg-white border-2 border-primary rounded-full flex items-center justify-center">
-                      <div className="w-2 h-2 bg-primary rounded-full"></div>
+                    <div className="w-6 h-6 bg-white border-2 border-primary rounded-full flex items-center justify-center shadow-md">
+                      <div className="w-3 h-3 bg-primary rounded-full"></div>
                     </div>
                   </div>
 
                   {nextStation?.map((station, index) => (
                     <div
                       key={station.name}
-                      className="absolute w-6 h-6 flex items-center justify-center z-10"
+                      className="absolute w-8 h-8 flex items-center justify-center z-10"
                       style={{
                         top: `${(index + 1) * (100 / (nextStation.length + 1))}%`,
                         left: "50%",
@@ -226,7 +227,7 @@ export default function App() {
                       }}
                     >
                       <Circle
-                        className="w-3 h-3 text-gray-300 fill-white"
+                        className="w-4 h-4 text-gray-400 fill-white"
                         strokeWidth={2}
                       />
                     </div>
@@ -234,10 +235,10 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="relative pl-12 space-y-4">
+              <div className="relative pl-16 space-y-4">
                 {nextStation && nextStation.length > 0 ? (
                   nextStation.map((station, index) => (
-                    <div key={station.name} className="relative">
+                    <div key={station.name} className="relative animate-slide-up" style={{ animationDelay: `${index * 0.1}s` }}>
                       <ServiceStationCard
                         station={station}
                         isSelected={selectedStation?.name === station.name}
@@ -246,8 +247,9 @@ export default function App() {
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-12 text-muted-foreground">
-                    No service stations available.
+                  <div className="text-center py-16 bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div className="text-gray-500 font-medium">No service stations available</div>
+                    <p className="text-gray-400 text-sm mt-2">Try changing your location or refreshing</p>
                   </div>
                 )}
               </div>
@@ -268,12 +270,12 @@ export default function App() {
         </div>
       )}
 
-      <footer className="bg-gray-800 text-white text-center py-4 mt-auto">
-        <p>
-          Made by{" "}
+      <footer className="bg-gradient-to-r from-gray-800 to-gray-900 text-white text-center py-5 mt-auto">
+        <p className="text-sm">
+          Made with ❤️ by{" "}
           <a
             href="https://evanmadurai.co.uk"
-            className="text-blue-300 hover:text-blue-200"
+            className="text-blue-300 hover:text-blue-200 font-medium"
             target="_blank"
             rel="noopener noreferrer"
           >

@@ -38,18 +38,22 @@ export const FacilityLogos: React.FC<FacilityLogosProps> = ({ facilities }) => {
   ).map(name => ({ facility_name: name, facility_type: '' }));
 
   return (
-    <div className="flex flex-wrap gap-3 items-center">
+    <div className="flex flex-wrap gap-2.5 items-center">
       {uniqueFacilities.map((facility, index) => {
         const logo = facilityLogoMap[facility.facility_name];
         if (!logo) return null;
         return (
-          <img
+          <div 
             key={`${facility.facility_name}-${index}`}
-            src={logo}
-            alt={facility.facility_name}
-            className="w-8 h-8 object-contain opacity-90 hover:opacity-100 transition-opacity"
+            className="bg-gray-50 rounded-full p-1.5 w-9 h-9 flex items-center justify-center shadow-sm hover:shadow transition-all duration-200"
             title={facility.facility_name}
-          />
+          >
+            <img
+              src={logo}
+              alt={facility.facility_name}
+              className="w-6 h-6 object-contain opacity-95 hover:opacity-100 transition-opacity"
+            />
+          </div>
         );
       })}
     </div>
