@@ -11,8 +11,9 @@ import (
 )
 
 type NSSRequest struct {
-	Loc0 gis.Point `json:"loc0" binding:"required"`
-	Loc1 gis.Point `json:"loc1" binding:"required"`
+	Loc0    gis.Point `json:"loc0" binding:"required"`
+	Loc1    gis.Point `json:"loc1" binding:"required"`
+	DemoMode bool      `json:"demoMode"`
 }
 
 func main() {

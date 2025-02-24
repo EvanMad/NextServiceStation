@@ -3,6 +3,7 @@ package gis
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sort"
 )
@@ -36,41 +37,66 @@ type Facility struct {
 	FacilityName string `json:"facility_name"`
 }
 
+var NoServiceStationsErr = errors.New("no stations found")
+
 func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, error) {
+	// First, find the nearest motorway and check its distance
+	distanceCheckQuery := `
+        SELECT 
+            id, 
+            motorway, 
+            way_id,
+            ST_Distance(geography(geom), geography(ST_SetSRID(ST_MakePoint($1, $2), 4326))) AS distance_meters
+        FROM motorways
+        ORDER BY geom <-> ST_SetSRID(ST_MakePoint($1, $2), 4326)
+        LIMIT 1;
+    `
+
+	var motorwayID int
+	var motorwayName string
+	var wayID int
+	var distanceMeters float64
+
+	err := db.QueryRow(distanceCheckQuery, lat, lon).Scan(&motorwayID, &motorwayName, &wayID, &distanceMeters)
+	if err != nil {
+		return Motorway{}, err
+	}
+
+	// Check if the motorway is too far away
+	if distanceMeters > 500 {
+		return Motorway{}, NoServiceStationsErr
+	}
+
+	// Continue with original query to get service stations
 	query := `
-                WITH nearest_motorway AS (
-                        SELECT id, motorway, way_id, geom
-                        FROM motorways
-                        ORDER BY geom <-> ST_SetSRID(ST_MakePoint($1, $2), 4326)
-                        LIMIT 1
-                ),
-                service_stations AS (
-                        SELECT name, motorway, geom
-                        FROM service_stations
-                        WHERE motorway = (SELECT motorway FROM nearest_motorway)
-                )
-                SELECT 
-                        nm.id, nm.motorway, nm.way_id,
-                        json_agg(json_build_object(
-                                'name', ss.name,
-                                'motorway', ss.motorway,
-                                'wkt', ST_AsText(ss.geom),
-                                'distance', ST_Distance(geography(ss.geom), geography(ST_SetSRID(ST_MakePoint($2, $1), 4326))) * 0.000621371 -- Convert meters to miles
-                        )) as stations
-                FROM nearest_motorway nm
-                LEFT JOIN service_stations ss ON nm.motorway = ss.motorway
-                GROUP BY nm.id, nm.motorway, nm.way_id, nm.geom;
-        `
+        WITH service_stations AS (
+            SELECT name, motorway, geom
+            FROM service_stations
+            WHERE motorway = $3
+        )
+        SELECT 
+            $4 as id, $5 as motorway, $6 as way_id,
+            json_agg(json_build_object(
+                'name', ss.name,
+                'motorway', ss.motorway,
+                'wkt', ST_AsText(ss.geom),
+                'distance', ST_Distance(geography(ss.geom), geography(ST_SetSRID(ST_MakePoint($1, $2), 4326))) * 0.000621371 -- Convert meters to miles
+            )) as stations
+        FROM service_stations ss
+        GROUP BY ss.motorway;
+    `
 
 	var motorway Motorway
 	var stationsJSON []byte
 
-	err := db.QueryRow(query, lat, lon).Scan(&motorway.ID, &motorway.Motorway, &motorway.WayID, &stationsJSON)
+	err = db.QueryRow(query, lat, lon, motorwayName, motorwayID, motorwayName, wayID).Scan(
+		&motorway.ID, &motorway.Motorway, &motorway.WayID, &stationsJSON)
 	if err != nil {
 		return Motorway{}, err
 	}
 
 	var stations []ServiceStation
+
 	if stationsJSON != nil {
 		err = json.Unmarshal(stationsJSON, &stations)
 		if err != nil {
@@ -110,6 +136,8 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
 				stations[i].Facilities = append(stations[i].Facilities, facility)
 			}
 		}
+	} else {
+		return Motorway{}, NoServiceStationsErr
 	}
 
 	motorway.ServiceStations = stations
@@ -126,7 +154,7 @@ func GetDirection(stations []ServiceStation, loc0 Point, loc1 Point, limit int) 
 		dist0 := calculateDistance(loc0, station.Geom) // Distance from loc0 to station
 		dist1 := calculateDistance(loc1, station.Geom) // Distance from loc1 to station
 
-		if dist1 < dist0 {
+		if dist1 <= dist0 {
 			movingTowards = append(movingTowards, station)
 		}
 	}
@@ -136,6 +164,10 @@ func GetDirection(stations []ServiceStation, loc0 Point, loc1 Point, limit int) 
 		dist1_j := calculateDistance(loc1, movingTowards[j].Geom)
 		return dist1_i < dist1_j
 	})
+
+	if len(movingTowards) == 0 {
+		return movingTowards
+	}
 
 	movingTowards = movingTowards[:limit]
 

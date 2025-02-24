@@ -5,7 +5,7 @@ import { StationDetails } from "./components/StationDetails";
 import { Modal } from "./components/Modal";
 import { ServiceStation } from "./types/types";
 import { Location } from "./types/location";
-import { Navigation2, Circle, RefreshCcw } from "lucide-react";
+import { Navigation2, Circle, RefreshCcw, PlayCircle } from "lucide-react";
 import { getLocationPair } from "./utils/location";
 
 interface StationFromAPI {
@@ -34,6 +34,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nextStation, setNextStation] = useState<ServiceStation[] | null>(null);
+  const [demoMode, setDemoMode] = useState(false);
 
   // Journey progress calculation
   const currentDistance = 10;
@@ -44,6 +45,7 @@ export default function App() {
     try {
       setLoading(true);
       setError(null);
+      setDemoMode(false);
 
       // Get the second location after 500ms
       const [_, secondLocation] = await getLocationPair(500);
@@ -54,7 +56,7 @@ export default function App() {
 
       setLocations(locationPair);
       setShowLocationPrompt(false);
-      await handleFindNextStation(locationPair);
+      await handleFindNextStation(locationPair, false);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to get location pair",
@@ -65,7 +67,41 @@ export default function App() {
     }
   };
 
-  const handleFindNextStation = async (locations: [Location, Location]) => {
+  const handleDemoMode = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      setDemoMode(true);
+      
+      // Create dummy locations for the demo mode
+      const dummyLocation1: Location = {
+        latitude: 0,
+        longitude: 0,
+      };
+      const dummyLocation2: Location = {
+        latitude: 0,
+        longitude: 0,
+      };
+      
+      const locationPair: [Location, Location] = [
+        dummyLocation1,
+        dummyLocation2,
+      ];
+      
+      setLocations(locationPair);
+      setShowLocationPrompt(false);
+      await handleFindNextStation(locationPair, true);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to start demo mode",
+      );
+      setShowLocationPrompt(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFindNextStation = async (locations: [Location, Location], isDemoMode: boolean = demoMode) => {
     try {
       setLoading(true);
       setError(null);
@@ -82,6 +118,7 @@ export default function App() {
           lon: secondLocation.longitude,
           lat: secondLocation.latitude,
         },
+        demoMode: isDemoMode
       };
 
       const response = await fetch(`${API_URL}/nss`, {
@@ -93,9 +130,13 @@ export default function App() {
       });
 
       if (!response.ok) {
+        if (response.status === 404) {
+          setNextStation([]);
+          return;
+        }
         const errorData = await response.json();
         throw new Error(
-          errorData?.message ||
+            errorData?.message ||
             response.statusText ||
             "Failed to fetch next service station",
         );
@@ -132,11 +173,20 @@ export default function App() {
     }
   };
 
+  const handleReset = () => {
+    setShowLocationPrompt(true);
+    setDemoMode(false);
+    setLocations(null);
+    setNextStation(null);
+    setError(null);
+  };
+
   return (
     <div className="bg-gradient-to-b from-gray-50 to-gray-100 flex flex-col h-[100dvh] overflow-hidden">
       <LocationPrompt
         isOpen={showLocationPrompt}
         onLocationGranted={handleLocationGranted}
+        onDemoMode={handleDemoMode}
       />
 
       {!showLocationPrompt && (
@@ -146,21 +196,41 @@ export default function App() {
               <div className="p-2 sm:p-2.5 rounded-full bg-primary/10 shadow-inner">
                 <Navigation2 className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
               </div>
-              <h1 className="text-lg sm:text-2xl font-bold text-gray-800 truncate">
-                NextServiceStation.co.uk
-              </h1>
+              <div>
+                <h1 className="text-lg sm:text-2xl font-bold text-gray-800 truncate">
+                  NextServiceStation.co.uk
+                </h1>
+                {demoMode && (
+                  <div className="flex items-center gap-1 text-xs text-gray-500">
+                    <PlayCircle className="w-3 h-3" />
+                    <span>Demo Mode</span>
+                  </div>
+                )}
+              </div>
             </div>
 
-            <button
-              onClick={handleRefresh}
-              disabled={loading}
-              className="p-2 sm:p-2.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow transition-all duration-200"
-              title="Refresh Data"
-            >
-              <RefreshCcw
-                className={`w-4 h-4 sm:w-5 sm:h-5 ${loading ? "animate-spin" : ""}`}
-              />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleReset}
+                disabled={loading}
+                className="p-2 sm:p-2.5 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow transition-all duration-200"
+                title="Change Location"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 3h18v18H3zM15 9l-6 6m0-6l6 6"/>
+                </svg>
+              </button>
+              <button
+                onClick={handleRefresh}
+                disabled={loading}
+                className="p-2 sm:p-2.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow transition-all duration-200"
+                title="Refresh Data"
+              >
+                <RefreshCcw
+                  className={`w-4 h-4 sm:w-5 sm:h-5 ${loading ? "animate-spin" : ""}`}
+                />
+              </button>
+            </div>
           </div>
 
           {loading && (
@@ -256,7 +326,7 @@ export default function App() {
                       No service stations available
                     </div>
                     <p className="text-gray-400 text-sm mt-2">
-                      Try changing your location or refreshing
+                      Try changing your {demoMode ? "options" : "location"} or refreshing
                     </p>
                   </div>
                 )}

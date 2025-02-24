@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -30,16 +31,20 @@ func HandleNSS(c *gin.Context, db *sql.DB) {
 
 	log.Printf("Received NSS request: %+v", req)
 
-	// Debug coords
-	// 53.616683, -1.551628
-	// 53.616568, -1.551672
-	req.Loc0.Lat = 53.616683
-	req.Loc0.Lon = -1.551628
-	req.Loc1.Lat = 53.616568
-	req.Loc1.Lon = -1.551672
+	// Use demo coordinates if demo mode is enabled
+	if req.DemoMode {
+		// Demo coords (M1 motorway near Woolley Edge services)
+		req.Loc0.Lat = 53.616683
+		req.Loc0.Lon = -1.551628
+		req.Loc1.Lat = 53.616568
+		req.Loc1.Lon = -1.551672
+		log.Printf("Demo mode enabled, using demo coordinates")
+	}
 
 	motorway, err := gis.GetNearestMotorwayWithStations(db, req.Loc0.Lat, req.Loc0.Lon)
-	if err != nil {
+	if errors.Is(err, gis.NoServiceStationsErr) {
+		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+	} else if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
