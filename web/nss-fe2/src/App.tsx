@@ -133,15 +133,15 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 flex flex-col h-screen overflow-hidden">
       <LocationPrompt
         isOpen={showLocationPrompt}
         onLocationGranted={handleLocationGranted}
       />
 
       {!showLocationPrompt && (
-        <div className="container max-w-2xl mx-auto p-3 sm:p-4 py-6 sm:py-8 flex-1">
-          <div className="flex items-center justify-between mb-6 sm:mb-10 bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-gray-100">
+        <div className="container max-w-2xl mx-auto p-3 sm:p-4 py-6 sm:py-8 flex flex-col h-[calc(100vh-40px)] sm:h-[calc(100vh-48px)]">
+          <div className="flex items-center justify-between mb-4 bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-gray-100 flex-shrink-0">
             <div className="flex items-center gap-2 sm:gap-3">
               <div className="p-2 sm:p-2.5 rounded-full bg-primary/10 shadow-inner">
                 <Navigation2 className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
@@ -164,7 +164,7 @@ export default function App() {
           </div>
 
           {loading && (
-            <div className="text-center py-16 bg-white rounded-2xl shadow-sm border border-gray-100">
+            <div className="text-center py-16 bg-white rounded-2xl shadow-sm border border-gray-100 flex-grow">
               <div className="animate-spin rounded-full h-10 w-10 border-2 border-gray-200 border-t-primary mx-auto" />
               <p className="mt-6 text-gray-600 font-medium">
                 Finding service stations nearby...
@@ -173,14 +173,14 @@ export default function App() {
           )}
 
           {error && (
-            <div className="bg-destructive/10 text-destructive px-5 py-4 rounded-xl border border-destructive/20 shadow-sm mb-6">
+            <div className="bg-destructive/10 text-destructive px-5 py-4 rounded-xl border border-destructive/20 shadow-sm mb-4 flex-shrink-0">
               <div className="font-medium">An error occurred</div>
               <div className="text-sm mt-1">{error}</div>
             </div>
           )}
 
           {!loading && locations && (
-            <div className="relative">
+            <div className="relative flex-grow overflow-hidden">
               <div className="absolute left-0 top-0 bottom-0 w-8 sm:w-12 flex flex-col items-center">
                 <div className="absolute top-0 bottom-0 w-0.5 left-1/2 -translate-x-1/2 overflow-hidden">
                   <div
@@ -235,10 +235,14 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="relative pl-10 sm:pl-16 space-y-3 sm:space-y-4">
+              <div className="relative pl-10 sm:pl-16 space-y-3 sm:space-y-4 h-full overflow-y-auto pb-4">
                 {nextStation && nextStation.length > 0 ? (
                   nextStation.map((station, index) => (
-                    <div key={station.name} className="relative animate-slide-up" style={{ animationDelay: `${index * 0.1}s` }}>
+                    <div
+                      key={station.name}
+                      className="relative animate-slide-up"
+                      style={{ animationDelay: `${index * 0.1}s` }}
+                    >
                       <ServiceStationCard
                         station={station}
                         isSelected={selectedStation?.name === station.name}
@@ -248,8 +252,12 @@ export default function App() {
                   ))
                 ) : (
                   <div className="text-center py-8 sm:py-16 bg-white rounded-xl shadow-sm border border-gray-100">
-                    <div className="text-gray-500 font-medium">No service stations available</div>
-                    <p className="text-gray-400 text-sm mt-2">Try changing your location or refreshing</p>
+                    <div className="text-gray-500 font-medium">
+                      No service stations available
+                    </div>
+                    <p className="text-gray-400 text-sm mt-2">
+                      Try changing your location or refreshing
+                    </p>
                   </div>
                 )}
               </div>
@@ -272,7 +280,7 @@ export default function App() {
 
       <footer className="bg-gradient-to-r from-gray-800 to-gray-900 text-white text-center py-3 sm:py-5 mt-auto">
         <p className="text-xs sm:text-sm">
-          Made with ❤️ by{" "}
+          Made by{" "}
           <a
             href="https://evanmadurai.co.uk"
             className="text-blue-300 hover:text-blue-200 font-medium"
