@@ -15,6 +15,11 @@ type NSSRequest struct {
 	Loc1 gis.Point `json:"loc1" binding:"required"`
 }
 
+type NSSManualRequest struct {
+	Motorway  string `json:"motorway" binding:"required"`
+	Direction string `json:"direction" binding:"required"`
+}
+
 func main() {
 	nssDB, err := db.ConnectDB()
 	if err != nil {
@@ -35,6 +40,12 @@ func main() {
 	r.GET("/health", HandleStatus)
 	r.POST("/nss", func(c *gin.Context) {
 		HandleNSS(c, nssDB)
+	})
+	r.POST("/nss/manual", func(c *gin.Context) {
+		HandleNSSManual(c, nssDB)
+	})
+	r.GET("/motorways", func(c *gin.Context) {
+		HandleGetMotorways(c, nssDB)
 	})
 
 	// Start server

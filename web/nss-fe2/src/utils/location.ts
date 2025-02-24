@@ -29,12 +29,15 @@ export const getCurrentPosition = (): Promise<Location> => {
           case error.TIMEOUT:
             message = "Location request timed out";
             break;
+          case 0:
+            message = "Location request timed out"; // Added for Safari error handling
+            break;
         }
         reject({ message, code: error.code } as LocationError);
       },
       {
         enableHighAccuracy: true,
-        timeout: 10000,
+        timeout: 30000, // Increased from 10000 to 30000
         maximumAge: 0,
       },
     );

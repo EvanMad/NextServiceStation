@@ -3,10 +3,11 @@ import { LocationPrompt } from "./components/LocationPrompt";
 import { ServiceStationCard } from "./components/ServiceStationCard";
 import { StationDetails } from "./components/StationDetails";
 import { Modal } from "./components/Modal";
-import { ServiceStation } from "./types/types";
+import { ManualSelectionMode, ServiceStation } from "./types/types";
 import { Location } from "./types/location";
-import { Navigation2, Circle, RefreshCcw } from "lucide-react";
+import { Navigation2, Circle, RefreshCcw, Map } from "lucide-react";
 import { getLocationPair } from "./utils/location";
+import { MotorwaySelector } from "./components/MotorwaySelector";
 
 interface StationFromAPI {
   Name: string;
@@ -34,6 +35,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nextStation, setNextStation] = useState<ServiceStation[] | null>(null);
+  const [manualMode, setManualMode] = useState<ManualSelectionMode | null>(null);
 
   // Journey progress calculation
   const currentDistance = 10;
@@ -44,6 +46,7 @@ export default function App() {
     try {
       setLoading(true);
       setError(null);
+      setManualMode(null);
 
       // Get the second location after 500ms
       const [_, secondLocation] = await getLocationPair(500);
@@ -126,10 +129,76 @@ export default function App() {
     }
   };
 
+  const handleFindManualStation = async (motorway: string, direction: string) => {
+    try {
+      setLoading(true);
+      setError(null);
+      setManualMode({ motorway, direction });
+      setLocations(null);
+
+      const API_URL = import.meta.env.VITE_API_URL;
+
+      const requestBody = {
+        motorway,
+        direction,
+      };
+
+      const response = await fetch(`${API_URL}/nss/manual`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(
+          errorData?.message ||
+            response.statusText ||
+            "Failed to fetch service stations",
+        );
+      }
+
+      const data: { stations: StationFromAPI[] } = await response.json();
+      const mappedStations: ServiceStation[] = data.stations.map(
+        (apiStation) => ({
+          id: apiStation.WKT,
+          name: apiStation.Name,
+          latitude: apiStation.Geom.Lat,
+          longitude: apiStation.Geom.Lon,
+          motorway: apiStation.Motorway,
+          // Manual mode won't have actual distance, so use position in the array * 5 miles as an approximation
+          distance: apiStation.Distance || 5,
+          price_1: apiStation.Price1,
+          price_2: apiStation.Price2,
+          facilities: apiStation.facilities,
+        }),
+      );
+
+      setNextStation(mappedStations);
+      setShowLocationPrompt(false);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "An unknown error occurred",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleRefresh = async () => {
     if (locations) {
       await handleFindNextStation(locations);
+    } else if (manualMode) {
+      await handleFindManualStation(manualMode.motorway, manualMode.direction);
     }
+  };
+
+  const toggleLocationPrompt = () => {
+    setShowLocationPrompt(true);
+    setNextStation(null);
+    setManualMode(null);
   };
 
   return (
@@ -137,6 +206,10 @@ export default function App() {
       <LocationPrompt
         isOpen={showLocationPrompt}
         onLocationGranted={handleLocationGranted}
+        onManualSelect={() => {
+          setShowLocationPrompt(false);
+          setNextStation(null);
+        }}
       />
 
       {!showLocationPrompt && (
@@ -151,17 +224,34 @@ export default function App() {
               </h1>
             </div>
 
-            <button
-              onClick={handleRefresh}
-              disabled={loading}
-              className="p-2 sm:p-2.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow transition-all duration-200"
-              title="Refresh Data"
-            >
-              <RefreshCcw
-                className={`w-4 h-4 sm:w-5 sm:h-5 ${loading ? "animate-spin" : ""}`}
-              />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={toggleLocationPrompt}
+                disabled={loading}
+                className="p-2 sm:p-2.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow transition-all duration-200"
+                title={locations ? "Switch to manual selection" : "Use GPS location"}
+              >
+                <Map className="w-4 h-4 sm:w-5 sm:h-5" />
+              </button>
+              <button
+                onClick={handleRefresh}
+                disabled={loading}
+                className="p-2 sm:p-2.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow transition-all duration-200"
+                title="Refresh Data"
+              >
+                <RefreshCcw
+                  className={`w-4 h-4 sm:w-5 sm:h-5 ${loading ? "animate-spin" : ""}`}
+                />
+              </button>
+            </div>
           </div>
+
+          {!locations && !nextStation && !manualMode && (
+            <MotorwaySelector 
+              onSelectMotorway={handleFindManualStation} 
+              isLoading={loading} 
+            />
+          )}
 
           {loading && (
             <div className="text-center py-16 bg-white rounded-2xl shadow-sm border border-gray-100 flex-grow">
@@ -179,7 +269,7 @@ export default function App() {
             </div>
           )}
 
-          {!loading && locations && (
+          {!loading && (locations || manualMode) && nextStation && (
             <div className="relative flex-grow overflow-hidden">
               <div className="absolute left-0 top-0 bottom-0 w-8 sm:w-12 flex flex-col items-center">
                 <div className="absolute top-0 bottom-0 w-0.5 left-1/2 -translate-x-1/2 overflow-hidden">
@@ -256,7 +346,7 @@ export default function App() {
                       No service stations available
                     </div>
                     <p className="text-gray-400 text-sm mt-2">
-                      Try changing your location or refreshing
+                      Try changing your {manualMode ? "selection" : "location"} or refreshing
                     </p>
                   </div>
                 )}

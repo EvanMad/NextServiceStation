@@ -32,3 +32,13 @@ export interface GeolocationPosition {
     longitude: number;
   };
 }
+
+export interface MotorwayInfo {
+  name: string;
+  directions: string[];
+}
+
+export interface ManualSelectionMode {
+  motorway: string;
+  direction: string;
+}
