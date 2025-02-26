@@ -40,7 +40,7 @@ export const LocationPrompt: React.FC<LocationPromptProps> = ({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg p-6 max-w-md w-full text-center">
         <MapPin className="w-12 h-12 mx-auto mb-4 text-primary" />
-        <h2 className="text-xl font-bold mb-2">Next Service Station Finder</h2>
+        <h2 className="text-xl font-bold mb-2">NextServiceStation.co.uk</h2>
         <p className="text-gray-600 mb-4">
           Find service stations along your motorway journey
         </p>
