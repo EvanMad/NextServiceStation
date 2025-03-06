@@ -3,6 +3,7 @@ package gis
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sort"
 )
@@ -20,14 +21,22 @@ type Motorway struct {
 	ServiceStations []ServiceStation `db:"service_stations"`
 }
 
+var NoServiceStationsErr = errors.New("no service stations")
+
 type ServiceStation struct {
-	Name     string  `db:"name"`
-	Geom     Point   `db:"geom"`
-	WKT      string  `db:"wkt"`
-	Motorway string  `db:"motorway"`
-	Distance float64 // Not got from DB
-	Price1   float64
-	Price2   float64
+	Name       string  `db:"name"`
+	Geom       Point   `db:"geom"`
+	WKT        string  `db:"wkt"`
+	Motorway   string  `db:"motorway"`
+	Distance   float64 // Not got from DB
+	Price1     float64
+	Price2     float64
+	Facilities []Facility `json:"facilities"`
+}
+
+type Facility struct {
+	FacilityType string `json:"facility_type"`
+	FacilityName string `json:"facility_name"`
 }
 
 func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, error) {
@@ -79,12 +88,29 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
 			}
 			stations[i].Geom = point // Assign the Point struct
 		}
-
+		// Add prices
 		for i := range stations {
 			query = `SELECT price_1, price_2 FROM fuel_prices WHERE service_station_name = $1;`
 			err = db.QueryRow(query, stations[i].Name).Scan(&stations[i].Price1, &stations[i].Price2)
 			if err != nil {
 				return Motorway{}, err
+			}
+		}
+		for i := range stations {
+			query = `SELECT facility_type, facility_name FROM facilities WHERE location = $1;`
+			rows, err := db.Query(query, stations[i].Name)
+			defer rows.Close()
+			if err != nil {
+				return Motorway{}, err
+			}
+
+			for rows.Next() {
+				var facility Facility
+				err = rows.Scan(&facility.FacilityType, &facility.FacilityName)
+				if err != nil {
+					return Motorway{}, err
+				}
+				stations[i].Facilities = append(stations[i].Facilities, facility)
 			}
 		}
 	}

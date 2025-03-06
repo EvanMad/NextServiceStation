@@ -1,15 +1,17 @@
 import React, { useState } from "react";
-import { MapPin, AlertCircle } from "lucide-react";
+import { MapPin, AlertCircle, Map, PlayCircle } from "lucide-react";
 import { Location, LocationError } from "../types/location";
 import { getCurrentPosition } from "../utils/location";
 
 interface LocationPromptProps {
   onLocationGranted: (location: Location) => void;
+  onDemoMode: () => void;
   isOpen: boolean;
 }
 
 export const LocationPrompt: React.FC<LocationPromptProps> = ({
   onLocationGranted,
+  onDemoMode,
   isOpen,
 }) => {
   const [error, setError] = useState<string | null>(null);
@@ -38,10 +40,9 @@ export const LocationPrompt: React.FC<LocationPromptProps> = ({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg p-6 max-w-md w-full text-center">
         <MapPin className="w-12 h-12 mx-auto mb-4 text-primary" />
-        <h2 className="text-xl font-bold mb-2">Share Your Location</h2>
+        <h2 className="text-xl font-bold mb-2">NextServiceStation.co.uk</h2>
         <p className="text-gray-600 mb-4">
-          We need your location to show you nearby service stations along your
-          route
+          Find service stations along your motorway journey
         </p>
 
         {error && (
@@ -51,20 +52,31 @@ export const LocationPrompt: React.FC<LocationPromptProps> = ({
           </div>
         )}
 
-        <button
-          onClick={handleLocationRequest}
-          disabled={loading}
-          className="w-full bg-primary text-primary-foreground py-3 px-4 rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
-        >
-          {loading ? (
-            <span className="flex items-center justify-center gap-2">
-              <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
-              Getting Location...
-            </span>
-          ) : (
-            "Allow Location Access"
-          )}
-        </button>
+        <div className="space-y-3">
+          <button
+            onClick={handleLocationRequest}
+            disabled={loading}
+            className="w-full bg-primary text-primary-foreground py-3 px-4 rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+          >
+            {loading ? (
+              <span className="flex items-center justify-center gap-2">
+                <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                Getting Location...
+              </span>
+            ) : (
+              "Allow Location Access"
+            )}
+          </button>
+
+          <button
+            onClick={onDemoMode}
+            disabled={loading}
+            className="w-full border border-gray-300 text-gray-600 py-2 px-4 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm flex items-center justify-center gap-1 mt-2"
+          >
+            <PlayCircle className="w-3.5 h-3.5" />
+            Demo Mode (Try without location)
+          </button>
+        </div>
       </div>
     </div>
   );

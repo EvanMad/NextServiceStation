@@ -5,7 +5,7 @@ import { StationDetails } from "./components/StationDetails";
 import { Modal } from "./components/Modal";
 import { ServiceStation } from "./types/types";
 import { Location } from "./types/location";
-import { Navigation2, Circle, RefreshCcw } from "lucide-react";
+import { Navigation2, Circle, RefreshCcw, PlayCircle } from "lucide-react";
 import { getLocationPair } from "./utils/location";
 
 interface StationFromAPI {
@@ -19,6 +19,10 @@ interface StationFromAPI {
   Distance: number;
   Price1: number;
   Price2: number;
+  facilities: {
+    facility_type: string;
+    facility_name: string;
+  }[];
 }
 
 export default function App() {
@@ -30,6 +34,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nextStation, setNextStation] = useState<ServiceStation[] | null>(null);
+  const [demoMode, setDemoMode] = useState(false);
 
   // Journey progress calculation
   const currentDistance = 10;
@@ -40,6 +45,7 @@ export default function App() {
     try {
       setLoading(true);
       setError(null);
+      setDemoMode(false);
 
       // Get the second location after 500ms
       const [_, secondLocation] = await getLocationPair(500);
@@ -50,7 +56,7 @@ export default function App() {
 
       setLocations(locationPair);
       setShowLocationPrompt(false);
-      await handleFindNextStation(locationPair);
+      await handleFindNextStation(locationPair, false);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to get location pair",
@@ -61,7 +67,41 @@ export default function App() {
     }
   };
 
-  const handleFindNextStation = async (locations: [Location, Location]) => {
+  const handleDemoMode = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      setDemoMode(true);
+      
+      // Create dummy locations for the demo mode
+      const dummyLocation1: Location = {
+        latitude: 0,
+        longitude: 0,
+      };
+      const dummyLocation2: Location = {
+        latitude: 0,
+        longitude: 0,
+      };
+      
+      const locationPair: [Location, Location] = [
+        dummyLocation1,
+        dummyLocation2,
+      ];
+      
+      setLocations(locationPair);
+      setShowLocationPrompt(false);
+      await handleFindNextStation(locationPair, true);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to start demo mode",
+      );
+      setShowLocationPrompt(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFindNextStation = async (locations: [Location, Location], isDemoMode: boolean = demoMode) => {
     try {
       setLoading(true);
       setError(null);
@@ -78,6 +118,7 @@ export default function App() {
           lon: secondLocation.longitude,
           lat: secondLocation.latitude,
         },
+        demoMode: isDemoMode
       };
 
       const response = await fetch(`${API_URL}/nss`, {
@@ -89,9 +130,13 @@ export default function App() {
       });
 
       if (!response.ok) {
+        if (response.status === 404) {
+          setNextStation([]);
+          return;
+        }
         const errorData = await response.json();
         throw new Error(
-          errorData?.message ||
+            errorData?.message ||
             response.statusText ||
             "Failed to fetch next service station",
         );
@@ -108,6 +153,7 @@ export default function App() {
           distance: apiStation.Distance,
           price_1: apiStation.Price1,
           price_2: apiStation.Price2,
+          facilities: apiStation.facilities,
         }),
       );
 
@@ -127,55 +173,85 @@ export default function App() {
     }
   };
 
+  const handleReset = () => {
+    setShowLocationPrompt(true);
+    setDemoMode(false);
+    setLocations(null);
+    setNextStation(null);
+    setError(null);
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="bg-gradient-to-b from-gray-50 to-gray-100 flex flex-col h-[100dvh] overflow-hidden">
       <LocationPrompt
         isOpen={showLocationPrompt}
         onLocationGranted={handleLocationGranted}
+        onDemoMode={handleDemoMode}
       />
 
       {!showLocationPrompt && (
-        <div className="container max-w-2xl mx-auto p-4 py-6 flex-1">
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-full bg-primary/10">
-                <Navigation2 className="w-5 h-5 text-primary" />
+        <div className="container max-w-2xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 pb-0 flex flex-col flex-grow overflow-hidden">
+          <div className="flex items-center justify-between mb-4 bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-gray-100 flex-shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="p-2 sm:p-2.5 rounded-full bg-primary/10 shadow-inner">
+                <Navigation2 className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
               </div>
-              <h1 className="text-2xl font-semibold">
-                NextServiceStation.co.uk
-              </h1>
+              <div>
+                <h1 className="text-lg sm:text-2xl font-bold text-gray-800 truncate">
+                  NextServiceStation.co.uk
+                </h1>
+                {demoMode && (
+                  <div className="flex items-center gap-1 text-xs text-gray-500">
+                    <PlayCircle className="w-3 h-3" />
+                    <span>Demo Mode</span>
+                  </div>
+                )}
+              </div>
             </div>
 
-            <button
-              onClick={handleRefresh}
-              disabled={loading}
-              className="p-2 rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Refresh Data"
-            >
-              <RefreshCcw
-                className={`w-5 h-5 ${loading ? "animate-spin" : ""}`}
-              />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleReset}
+                disabled={loading}
+                className="p-2 sm:p-2.5 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow transition-all duration-200"
+                title="Change Location"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 3h18v18H3zM15 9l-6 6m0-6l6 6"/>
+                </svg>
+              </button>
+              <button
+                onClick={handleRefresh}
+                disabled={loading}
+                className="p-2 sm:p-2.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow transition-all duration-200"
+                title="Refresh Data"
+              >
+                <RefreshCcw
+                  className={`w-4 h-4 sm:w-5 sm:h-5 ${loading ? "animate-spin" : ""}`}
+                />
+              </button>
+            </div>
           </div>
 
           {loading && (
-            <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto" />
-              <p className="mt-4 text-muted-foreground">
-                Finding service stations...
+            <div className="text-center py-16 bg-white rounded-2xl shadow-sm border border-gray-100 flex-grow">
+              <div className="animate-spin rounded-full h-10 w-10 border-2 border-gray-200 border-t-primary mx-auto" />
+              <p className="mt-6 text-gray-600 font-medium">
+                Finding service stations nearby...
               </p>
             </div>
           )}
 
           {error && (
-            <div className="bg-destructive/10 text-destructive px-4 py-3 rounded-lg">
-              {error}
+            <div className="bg-destructive/10 text-destructive px-5 py-4 rounded-xl border border-destructive/20 shadow-sm mb-4 flex-shrink-0">
+              <div className="font-medium">An error occurred</div>
+              <div className="text-sm mt-1">{error}</div>
             </div>
           )}
 
           {!loading && locations && (
-            <div className="relative">
-              <div className="absolute left-0 top-0 bottom-0 w-10 flex flex-col items-center">
+            <div className="relative flex-grow overflow-hidden">
+              <div className="absolute left-0 top-0 bottom-0 w-8 sm:w-12 flex flex-col items-center">
                 <div className="absolute top-0 bottom-0 w-0.5 left-1/2 -translate-x-1/2 overflow-hidden">
                   <div
                     className="absolute inset-0 bg-gradient-to-b from-transparent via-gray-300 to-transparent"
@@ -198,22 +274,22 @@ export default function App() {
 
                 <div className="absolute top-0 left-0 right-0 h-full">
                   <div
-                    className="absolute w-6 h-6 flex items-center justify-center z-10"
+                    className="absolute w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center z-10"
                     style={{
                       top: `${currentPosition}%`,
                       left: "50%",
                       transform: "translate(-50%, -50%)",
                     }}
                   >
-                    <div className="w-4 h-4 bg-white border-2 border-primary rounded-full flex items-center justify-center">
-                      <div className="w-2 h-2 bg-primary rounded-full"></div>
+                    <div className="w-5 h-5 sm:w-6 sm:h-6 bg-white border-2 border-primary rounded-full flex items-center justify-center shadow-md">
+                      <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-primary rounded-full"></div>
                     </div>
                   </div>
 
                   {nextStation?.map((station, index) => (
                     <div
                       key={station.name}
-                      className="absolute w-6 h-6 flex items-center justify-center z-10"
+                      className="absolute w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center z-10"
                       style={{
                         top: `${(index + 1) * (100 / (nextStation.length + 1))}%`,
                         left: "50%",
@@ -221,7 +297,7 @@ export default function App() {
                       }}
                     >
                       <Circle
-                        className="w-3 h-3 text-gray-300 fill-white"
+                        className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 fill-white"
                         strokeWidth={2}
                       />
                     </div>
@@ -229,10 +305,14 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="relative pl-12 space-y-4">
+              <div className="relative pl-10 sm:pl-16 space-y-2 sm:space-y-3 h-full overflow-y-auto pb-2 sm:pb-4">
                 {nextStation && nextStation.length > 0 ? (
                   nextStation.map((station, index) => (
-                    <div key={station.name} className="relative">
+                    <div
+                      key={station.name}
+                      className="relative animate-slide-up"
+                      style={{ animationDelay: `${index * 0.1}s` }}
+                    >
                       <ServiceStationCard
                         station={station}
                         isSelected={selectedStation?.name === station.name}
@@ -241,8 +321,13 @@ export default function App() {
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-12 text-muted-foreground">
-                    No service stations available.
+                  <div className="text-center py-6 sm:py-8 bg-white rounded-xl shadow-sm border border-gray-100">
+                    <div className="text-gray-500 font-medium">
+                      No service stations available
+                    </div>
+                    <p className="text-gray-400 text-sm mt-2">
+                      Try changing your {demoMode ? "options" : "location"} or refreshing
+                    </p>
                   </div>
                 )}
               </div>
@@ -263,12 +348,12 @@ export default function App() {
         </div>
       )}
 
-      <footer className="bg-gray-800 text-white text-center py-4 mt-auto">
-        <p>
+      <footer className="bg-gradient-to-r from-gray-800 to-gray-900 text-white text-center py-2 sm:py-3 mt-auto flex-shrink-0">
+        <p className="text-xs">
           Made by{" "}
           <a
             href="https://evanmadurai.co.uk"
-            className="text-blue-300 hover:text-blue-200"
+            className="text-blue-300 hover:text-blue-200 font-medium"
             target="_blank"
             rel="noopener noreferrer"
           >
