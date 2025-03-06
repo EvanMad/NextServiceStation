@@ -5,6 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
+    "argparse>=1.4.0",
     "geopy>=2.4.1",
     "psycopg2>=2.9.10",
     "pydantic>=2.10.6",

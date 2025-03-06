@@ -6,6 +6,7 @@ import os
 from dotenv import load_dotenv
 from pydantic import BaseModel
 from typing import Optional
+import argparse
 
 
 # Load environment variables
@@ -83,7 +84,7 @@ def create_table() -> None:
     # Create the fuel_prices table
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS fuel_prices (
-            service_station_name TEXT,
+            service_station_name TEXT UNIQUE,
             site_id TEXT DEFAULT NULL,
             price_1 REAL DEFAULT 0.0,
             price_2 REAL DEFAULT 0.0,
@@ -150,20 +151,24 @@ def get_price(site_id : str, combined_data : dict):
     return None
 
 
-def fill_sites(combined_data : dict):
+def fill_sites(combined_data: dict):
     conn = connect_db()
     cursor = conn.cursor()
 
     cursor.execute("SELECT name, ST_AsText(geom), motorway FROM service_stations")
     stations = cursor.fetchall()
     for s in stations:
-        station : ServiceStation = ServiceStation(name=s[0], wkt=s[1], motorway=s[2], pt=None)
+        station: ServiceStation = ServiceStation(name=s[0], wkt=s[1], motorway=s[2], pt=None)
         station.pt = TextToPoint(station.wkt)
-        closest_fuel : FuelStation = find_lowest_distance(combined_data, station.pt)
+        closest_fuel: FuelStation = find_lowest_distance(combined_data, station.pt)
 
         cursor.execute('''
             INSERT INTO fuel_prices (service_station_name, site_id, price_1, price_2)
             VALUES (%s, %s, %s, %s)
+            ON CONFLICT (service_station_name) DO UPDATE
+            SET site_id = EXCLUDED.site_id,
+                price_1 = EXCLUDED.price_1,
+                price_2 = EXCLUDED.price_2;
         ''', (station.name, closest_fuel.site_id, closest_fuel.price_1, closest_fuel.price_2))
 
         print("Writing {0} for {1}".format(station.name, closest_fuel.site_id))
@@ -202,13 +207,31 @@ def find_lowest_distance(combined_data : dict, pt : Point) -> FuelStation:
     return ss
 
 
+def main():
+    parser = argparse.ArgumentParser(description="Fuel price scraping and database management.")
+    parser.add_argument("--scrape", action="store_true", help="Scrape fuel prices from retailers.")
+    parser.add_argument("--fill", action="store_true", help="Fill/update fuel prices in the database.")
+    parser.add_argument("--create", action="store_true", help="Create the fuel_prices table if it doesn't exist.")
+
+    args = parser.parse_args()
+
+    if args.create:
+        create_table()
+
+    if args.scrape:
+        scrape_JSON()
+
+    if args.fill:
+        try:
+            with open("combined_fuel_prices.json", "r") as file:
+                combined_data = json.load(file)
+            fill_sites(combined_data)
+        except FileNotFoundError:
+            print("Error: combined_fuel_prices.json not found. Run --scrape first.")
+        except json.JSONDecodeError:
+            print("Error: combined_fuel_prices.json is not valid JSON.")
+        except Exception as e:
+            print(f"An unexpected error occured during the fill process: {e}")
+
 if __name__ == "__main__":
-    # scrape_JSON()
-
-    with open("combined_fuel_prices.json", "r") as file:
-        combined_data = json.load(file)
-#     print(combined_data)
-
-    create_table()
-    fill_sites(combined_data)
-#     fill_price_data(combined_data)
+    main()
