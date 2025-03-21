@@ -52,7 +52,7 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
                         FROM service_stations
                         WHERE motorway = (SELECT motorway FROM nearest_motorway)
                 )
-                SELECT 
+                SELECT
                         nm.id, nm.motorway, nm.way_id,
                         json_agg(json_build_object(
                                 'name', ss.name,
@@ -134,11 +134,19 @@ func GetDirection(stations []ServiceStation, loc0 Point, loc1 Point, limit int) 
 		}
 	}
 
+	if len(movingTowards) <= 0 {
+		return movingTowards
+	}
+
 	sort.Slice(movingTowards, func(i, j int) bool {
 		dist1_i := calculateDistance(loc1, movingTowards[i].Geom)
 		dist1_j := calculateDistance(loc1, movingTowards[j].Geom)
 		return dist1_i < dist1_j
 	})
+
+	if len(movingTowards) <= limit {
+		return movingTowards
+	}
 
 	movingTowards = movingTowards[:limit]
 

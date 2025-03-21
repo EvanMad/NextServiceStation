@@ -59,6 +59,7 @@ def load_and_store_facilities(json_file, conn_params):
                                 INSERT INTO facilities (location, facility_type, facility_name)
                                 VALUES (%s, %s, %s);
                             """, (db_location, facility_type, facility_name))
+                            conn.commit()
                         except psycopg2.IntegrityError as e:
                             print(f"Warning: Skipping insertion for location '{db_location}', facility '{facility_name}'. Error: {e}")
                             conn.rollback()
