@@ -1,4 +1,18 @@
 {
+    "Abington": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "The Good Breakfast",
+            "Krispy Kreme",
+            "The Phat Pasty Co.",
+            "Rollover",
+            "Starbucks on the Go"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
     "Annandale_Water": {
         "restaurants": [
             "The Breakfast Kitchen",
@@ -16,7 +30,6 @@
     "Baldock": {
         "restaurants": [
             "Chopstix Noodle Bar",
-            "Deep Blue Fish & Chips",
             "El Mexicana",
             "German Doner Kebab",
             "Greggs",
@@ -29,7 +42,6 @@
         ],
         "shops": [
             "M&S Simply Food",
-            "Mobilise",
             "WHSmith"
         ]
     },
@@ -38,7 +50,6 @@
             "Chopstix Noodle Bar",
             "El Mexicana with Don Churro",
             "Greggs",
-            "J D Wetherspoon (The Hope & Champion)",
             "KFC",
             "LEON",
             "McDonald's",
@@ -64,12 +75,8 @@
             "Costa Coffee",
             "Greggs",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "KFC",
-            "Pret A Manger",
-            "Tango Ice Blast",
-            "Costa Drive Thru"
+            "and eastbound: KFC, Pret A Manger, Tango Ice Blast, Costa Drive Thru"
         ],
         "shops": [
             "M&S Simply Food",
@@ -86,8 +93,6 @@
             "Subway",
             "Taco Bell",
             "The Good Breakfast",
-            "f'real Milkshakes",
-            "Jolly Rancher Slush",
             "Krispy Kreme",
             "Starbucks on the Go",
             "Starbucks Drive Thru"
@@ -105,9 +110,7 @@
             "Greggs",
             "McDonald's Drive Thru"
         ],
-        "shops": [
-            "none"
-        ]
+        "shops": []
     },
     "Bothwell": {
         "restaurants": [
@@ -138,9 +141,7 @@
             "Costa Coffee",
             "Greggs",
             "Costa Express",
-            "f'real Milkshakes",
-            "Krispy Kreme",
-            "Tango Ice Blast"
+            "Krispy Kreme"
         ],
         "shops": [
             "M&S Simply Food",
@@ -154,6 +155,31 @@
             "Krispy Kreme",
             "Starbucks on the Go",
             "Yorkshire Tea"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
+    "Cardiff_Gate": {
+        "restaurants": [
+            "Burger King",
+            "KFC Drive Thru",
+            "Starbucks",
+            "Krispy Kreme",
+            "Starbucks on the Go"
+        ],
+        "shops": [
+            "Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
+    "Cardiff_West": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Costa Express",
+            "Krispy Kreme"
         ],
         "shops": [
             "WHSmith"
@@ -184,17 +210,13 @@
             "Pret A Manger",
             "West Cornwall Pasty Co.",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
             "M&S Coffee to Go",
-            "Tango Ice Blast",
-            "Urban Legend Doughnuts",
             "Costa Drive Thru"
         ],
         "shops": [
             "M&S Simply Food",
             "Top Gift",
-            "VapeVroom",
             "WHSmith"
         ]
     },
@@ -206,9 +228,7 @@
             "LEON",
             "McDonald's Drive Thru",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "Skwishee Iced Drinks",
             "Costa Drive Thru"
         ],
         "shops": [
@@ -226,11 +246,8 @@
             "Pret A Manger",
             "West Cornwall Pasty Co.",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "M&S Coffee to Go",
-            "Tango Ice Blast",
-            "Urban Legend Doughnuts"
+            "M&S Coffee to Go"
         ],
         "shops": [
             "M&S Simply Food",
@@ -245,16 +262,37 @@
             "McDonald's",
             "Costa Express",
             "Krispy Kreme",
-            "Skwishee Iced Drinks",
             "Costa Drive Thru",
-            "Fresh Food Cafe",
-            "Coco di Mama",
-            "Urban Legend Doughnuts"
+            "westbound: Fresh Food Caf\u00e9, Coco di Mama, Urban Legend Doughnuts"
         ],
         "shops": [
             "Phone Tech",
             "WHSmith",
-            "SPAR"
+            "and eastbound: SPAR"
+        ]
+    },
+    "Cobham": {
+        "restaurants": [
+            "Chopstix Noodle Bar",
+            "El Mexicana with Don Churro",
+            "Greggs",
+            "KFC",
+            "LEON",
+            "McDonald's",
+            "Nando's",
+            "PizzaExpress",
+            "Pret A Manger",
+            "Starbucks",
+            "Tapori",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
+            "Krispy Kreme",
+            "M&S Coffee to Go"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "Top Gift",
+            "WHSmith"
         ]
     },
     "Corley": {
@@ -264,9 +302,8 @@
             "KFC",
             "Starbucks",
             "Subway",
+            "Taco Bell",
             "The Good Breakfast",
-            "f'real Milkshakes",
-            "Jolly Rancher Slush",
             "Krispy Kreme",
             "The Phat Pasty Co.",
             "Rollover",
@@ -283,10 +320,28 @@
         "restaurants": [
             "Costa Coffee",
             "McDonald's",
-            "Warrens Bakery",
             "Costa Express"
         ],
         "shops": [
+            "WHSmith"
+        ]
+    },
+    "Donington_Park": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "West Cornwall Pasty Co.",
+            "Costa Drive Thru",
+            "Costa Express",
+            "Krispy Kreme",
+            "M&S Coffee to Go"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "Phone Tech",
             "WHSmith"
         ]
     },
@@ -295,7 +350,6 @@
             "Costa Coffee",
             "McDonald's Drive Thru",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme"
         ],
         "shops": [
@@ -313,10 +367,8 @@
             "West Cornwall Pasty Co.",
             "Costa Drive Thru",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "M&S Coffee to Go",
-            "Tango Ice Blast"
+            "M&S Coffee to Go"
         ],
         "shops": [
             "M&S Simply Food",
@@ -331,10 +383,8 @@
             "KFC",
             "Pret A Manger",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "M&S Coffee to Go",
-            "Tango Ice Blast"
+            "M&S Coffee to Go"
         ],
         "shops": [
             "M&S Simply Food",
@@ -351,8 +401,6 @@
             "Starbucks",
             "Subway",
             "The Good Breakfast",
-            "f'real Milkshakes",
-            "Jolly Rancher Slush",
             "Krispy Kreme",
             "The Phat Pasty Co.",
             "Rollover",
@@ -370,10 +418,8 @@
             "Costa Coffee",
             "Greggs",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "Tango Ice Blast",
-            "KFC"
+            "northbound: KFC"
         ],
         "shops": [
             "M&S Simply Food",
@@ -381,20 +427,9 @@
         ]
     },
     "Gloucester": {
-        "restaurants": [
-            "Kitchen",
-            "Outdoor Kitchen (seasonal opening)",
-            "Quick Kitchen",
-            "Quick Coffee"
-        ],
+        "restaurants": [],
         "shops": [
-            "Farm Shop",
-            "Butchers Counter",
-            "Cheese Counter",
-            "Deli Counter",
-            "Gelato Counter",
-            "Patisserie",
-            "Virtual Fishmonger"
+            "and southbound: Virtual Fishmonger"
         ]
     },
     "Gordano": {
@@ -402,12 +437,10 @@
             "Burger King",
             "Chopstix Noodle Bar",
             "KFC",
-            "The Phat Pasty Co. (seasonal opening)",
+            "The Phat Pasty Co.",
             "Starbucks",
             "Subway",
             "The Good Breakfast",
-            "f'real Milkshakes",
-            "Jolly Rancher Slush",
             "Krispy Kreme",
             "Rollover",
             "Starbucks on the Go",
@@ -418,6 +451,19 @@
             "WHSmith"
         ]
     },
+    "Grantham_North": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Costa Express",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
     "Gretna_Green": {
         "restaurants": [
             "Burger King",
@@ -425,15 +471,12 @@
             "KFC",
             "Starbucks",
             "The Good Breakfast",
-            "f'real Milkshakes",
-            "Jolly Rancher Slush",
             "Krispy Kreme",
             "The Phat Pasty Co.",
             "Rollover",
             "Starbucks on the Go"
         ],
         "shops": [
-            "Canny Scot Shop",
             "Waitrose & Partners",
             "WHSmith"
         ]
@@ -456,14 +499,12 @@
             "Krispy Kreme",
             "Starbucks on the Go",
             "Starbucks Drive Thru",
-            "KFC",
-            "Burger King",
-            "Chopstix Noodle Bar",
-            "The Good Breakfast"
+            "westbound: KFC",
+            "and eastbound: Burger King, Chopstix Noodle Bar, The Good Breakfast"
         ],
         "shops": [
             "WHSmith",
-            "Waitrose & Partners"
+            "westbound: Waitrose & Partners"
         ]
     },
     "Heston": {
@@ -473,13 +514,11 @@
             "Greggs",
             "Costa Express",
             "Krispy Kreme",
-            "KFC",
-            "f'real Milkshakes"
+            "westbound: KFC, f'real Milkshakes"
         ],
         "shops": [
-            "M4 Mobile Phone Accessories",
             "WHSmith",
-            "M&S Simply Food"
+            "westbound: M&S Simply Food"
         ]
     },
     "Hilton_Park": {
@@ -490,10 +529,8 @@
             "KFC",
             "Pret A Manger",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "M&S Coffee to Go",
-            "Tango Ice Blast"
+            "M&S Coffee to Go"
         ],
         "shops": [
             "M&S Simply Food",
@@ -509,8 +546,6 @@
             "Starbucks",
             "Subway",
             "The Good Breakfast",
-            "f'real Milkshakes",
-            "Jolly Rancher Slush",
             "Krispy Kreme",
             "The Phat Pasty Co.",
             "Rollover",
@@ -525,6 +560,7 @@
     "Keele": {
         "restaurants": [
             "Burger King",
+            "Chopstix Noodle Bar",
             "KFC",
             "Starbucks",
             "Subway",
@@ -556,10 +592,26 @@
             "Costa Coffee",
             "Greggs",
             "Costa Express",
-            "f'real Milkshakes",
+            "Krispy Kreme",
+            "M&S Coffee to Go"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
+    "Knutsford": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
             "Krispy Kreme",
             "M&S Coffee to Go",
-            "Tango Ice Blast"
+            "northbound: Costa Drive Thru"
         ],
         "shops": [
             "M&S Simply Food",
@@ -575,10 +627,8 @@
             "Pret A Manger",
             "West Cornwall Pasty Co.",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "M&S Coffee to Go",
-            "Tango Ice Blast"
+            "M&S Coffee to Go"
         ],
         "shops": [
             "M&S Simply Food",
@@ -595,7 +645,6 @@
             "Subway",
             "Taco Bell",
             "The Good Breakfast",
-            "f'real Milkshakes",
             "Krispy Kreme",
             "Starbucks on the Go",
             "Starbucks Drive Thru"
@@ -616,18 +665,46 @@
             "Pret A Manger",
             "West Cornwall Pasty Co.",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
             "M&S Coffee to Go",
-            "Tango Ice Blast",
-            "Burger King Drive Thru"
+            "westbound: Burger King Drive Thru"
         ],
         "shops": [
             "M&S Simply Food",
             "Top Gift",
             "WHSmith",
-            "Traveller",
-            "Cotton Traders"
+            "westbound: Travellers",
+            "and eastbound: Cotton Traders"
+        ]
+    },
+    "London_Gateway": {
+        "restaurants": [
+            "Burger King",
+            "Starbucks",
+            "Subway",
+            "Krispy Kreme",
+            "Starbucks on the Go"
+        ],
+        "shops": [
+            "Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
+    "Magor": {
+        "restaurants": [
+            "The Breakfast Kitchen",
+            "Chozen Noodle",
+            "Costa Coffee",
+            "LEON",
+            "McDonald's",
+            "The Phat Pasty Co.\u00a0(seasonal opening)",
+            "Costa Express",
+            "Krispy Kreme",
+            "Costa Drive Thru"
+        ],
+        "shops": [
+            "Phone Tech",
+            "WHSmith"
         ]
     },
     "Maidstone": {
@@ -665,19 +742,16 @@
             "Chopstix Noodle Bar",
             "KFC",
             "Starbucks",
-            "f'real Milkshakes",
-            "Jolly Rancher Slush",
             "Krispy Kreme",
             "Starbucks on the Go",
             "Starbucks Drive Thru",
-            "The Good Breakfast",
-            "Subway"
+            "westbound: The Good Breakfast",
+            "and eastbound: Subway"
         ],
         "shops": [
             "WHSmith",
-            "Little Waitrose & Partners",
-            "Top Gift",
-            "Waitrose & Partners"
+            "westbound: Little Waitrose & Partners, Top Gift",
+            "and eastbound: Waitrose & Partners"
         ]
     },
     "Newport_Pagnell": {
@@ -686,16 +760,13 @@
             "Chopstix Noodle Bar",
             "KFC",
             "Starbucks",
-            "Starbucks Drive Thru",
             "Subway",
             "The Good Breakfast",
-            "f'real Milkshakes",
-            "Jolly Rancher Slush",
             "Krispy Kreme",
             "The Phat Pasty Co.",
             "Rollover",
-            "Starbucks on the",
-            "Starbucks Drive Thru"
+            "Starbucks on the Go",
+            "northbound: Starbucks Drive Thru"
         ],
         "shops": [
             "Top Gift",
@@ -712,14 +783,13 @@
             "Costa Express",
             "Krispy Kreme",
             "Costa Drive Thru",
-            "f'real Milkshakes",
-            "LEON",
-            "McDonald's Drive Thru"
+            "northbound: LEON, f'real Milkshakes",
+            "and southbound: McDonald's Drive Thru"
         ],
         "shops": [
             "Phone Tech",
             "WHSmith",
-            "SPAR"
+            "northbound: SPAR"
         ]
     },
     "Norton_Canes": {
@@ -731,13 +801,32 @@
             "LEON",
             "McDonald's",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
             "Costa Drive Thru"
         ],
         "shops": [
             "Phone Tech",
             "SPAR",
+            "WHSmith"
+        ]
+    },
+    "Oxford": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "PizzaExpress",
+            "Starbucks",
+            "Subway",
+            "Taco Bell",
+            "The Good Breakfast",
+            "Krispy Kreme",
+            "Starbucks on the Go",
+            "Starbucks Drive Thru"
+        ],
+        "shops": [
+            "Little Waitrose & Partners",
+            "Top Gift",
             "WHSmith"
         ]
     },
@@ -748,10 +837,8 @@
             "Greggs",
             "West Cornwall Pasty Co.",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "M&S Coffee to Go",
-            "Tango Ice Blast"
+            "M&S Coffee to Go"
         ],
         "shops": [
             "M&S Simply Food",
@@ -768,17 +855,14 @@
             "Pret A Manger",
             "West Cornwall Pasty Co.",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
             "M&S Coffee to Go",
-            "Tango Ice Blast",
-            "Urban Legend Doughnuts",
             "Costa Drive Thru"
         ],
         "shops": [
             "M&S Food",
             "WHSmith",
-            "Phone Tech"
+            "westbound: Phone Tech"
         ]
     },
     "Rivington": {
@@ -787,11 +871,9 @@
             "Greggs",
             "Starbucks",
             "Subway",
-            "Calippo Slush",
             "Rollover",
-            "Skwishee Iced Drinks",
-            "Starbucks on the",
-            "Krispy Kreme"
+            "Starbucks on the Go",
+            "northbound: Krispy Kreme"
         ],
         "shops": [
             "SPAR"
@@ -804,15 +886,11 @@
             "Costa Express",
             "Krispy Kreme",
             "Costa Drive Thru",
-            "Chozen Noodle",
-            "McDonald's Drive Thru",
-            "LEON",
-            "Skwishee Iced Drinks"
+            "and south-westbound: Chozen Noodle, McDonald's Drive Thru, LEON, Skwishee Iced Drinks"
         ],
         "shops": [
             "WHSmith",
-            "Phone Tech",
-            "SPAR"
+            "and south-westbound: Phone Tech, SPAR"
         ]
     },
     "Sandbach": {
@@ -823,10 +901,51 @@
             "Costa Express",
             "Krispy Kreme",
             "Costa Drive Thru",
-            "Skwishee Iced Drinks",
-            "f'real Milkshakes",
-            "Coco di Mama",
-            "Chozen Noodle"
+            "northbound: Coco di Mama, Skwishee Iced Drinks",
+            "and southbound: Chozen Noodle, f'real Milkshakes"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
+    "Sarn_Park": {
+        "restaurants": [
+            "Burger King",
+            "Subway",
+            "Starbucks Drive Thru",
+            "Krispy Kreme",
+            "Starbucks on the Go"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
+    "Scotch_Corner": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "West Cornwall Pasty Co.",
+            "Costa Express",
+            "Krispy Kreme",
+            "M&S Coffee to Go"
+        ],
+        "shops": [
+            "M&S Food",
+            "WHSmith"
+        ]
+    },
+    "Sedgemoor": {
+        "restaurants": [],
+        "shops": []
+    },
+    "Severn_View": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Costa Express",
+            "Krispy Kreme"
         ],
         "shops": [
             "WHSmith"
@@ -834,7 +953,6 @@
     },
     "Skelton_Lake": {
         "restaurants": [
-            "Benito's",
             "Chopstix Noodle Bar",
             "Greggs",
             "KFC",
@@ -844,13 +962,31 @@
             "PizzaExpress",
             "Starbucks",
             "The Good Breakfast",
-            "Lavazza 2Go",
             "M&S Coffee to Go"
         ],
         "shops": [
             "M&S Food",
+            "Top Gift"
+        ]
+    },
+    "South_Mimms": {
+        "restaurants": [
+            "Burger King",
+            "KFC",
+            "PizzaExpress",
+            "Pret A Manger",
+            "Starbucks",
+            "Subway",
+            "Taco Bell",
+            "The Good Breakfast",
+            "Krispy Kreme",
+            "Starbucks on the Go",
+            "Starbucks Drive Thru"
+        ],
+        "shops": [
+            "Little Waitrose & Partners",
             "Top Gift",
-            "Urban Express"
+            "WHSmith"
         ]
     },
     "Southwaite": {
@@ -859,16 +995,17 @@
             "Costa Coffee",
             "Greggs",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "Tango Ice Blast",
-            "West Cornwall Pasty Co.",
-            "KFC"
+            "northbound: KFC, West Cornwall Pasty Co."
         ],
         "shops": [
             "M&S Simply Food",
             "WHSmith"
         ]
+    },
+    "Stafford": {
+        "restaurants": [],
+        "shops": []
     },
     "Stirling": {
         "restaurants": [
@@ -893,13 +1030,11 @@
             "McDonald's",
             "Costa Express",
             "Krispy Kreme",
-            "Skwishee Iced Drinks",
             "Costa Drive Thru",
-            "f'real Milkshakes",
-            "Chicago Town Pizza"
+            "northbound: Chicago Town Pizza, f'real Milkshakes",
+            "and southbound: McDonald's Drive Thru"
         ],
         "shops": [
-            "Cotton Traders",
             "Phone Tech",
             "SPAR",
             "WHSmith"
@@ -907,7 +1042,13 @@
     },
     "Swansea": {
         "restaurants": [
-            "McDonald's"
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Costa Express"
+        ],
+        "shops": [
+            "WHSmith"
         ]
     },
     "Tamworth": {
@@ -918,10 +1059,8 @@
             "KFC",
             "Pret A Manger",
             "Costa Express",
-            "f'real Milkshakes",
             "M&S Coffee to Go",
-            "Krispy Kreme",
-            "Tango Ice Blast"
+            "Krispy Kreme"
         ],
         "shops": [
             "M&S Simply Food",
@@ -937,27 +1076,26 @@
             "Costa Express",
             "Krispy Kreme",
             "Costa Drive Thru",
-            "Fresh Food Café"
+            "and southbound: Fresh Food Caf\u00e9"
         ],
         "shops": [
             "WHSmith"
         ]
     },
+    "Tebay": {
+        "restaurants": [],
+        "shops": []
+    },
     "Telford": {
         "restaurants": [
             "Burger King",
             "Starbucks",
-            "f'real Milkshakes",
-            "Hershey's Freeze",
-            "Jolly Rancher Slush",
             "Krispy Kreme",
             "The Phat Pasty Co.",
-            "Reese's Freeze",
             "Rollover",
             "Starbucks on the Go"
         ],
         "shops": [
-            "Shop",
             "Waitrose & Partners"
         ]
     },
@@ -989,7 +1127,7 @@
         "shops": [
             "Phone Tech",
             "WHSmith",
-            "SPAR"
+            "northbound: SPAR"
         ]
     },
     "Toddington": {
@@ -999,19 +1137,15 @@
             "Greggs",
             "KFC",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
             "M&S Coffee to Go",
-            "Urban Legend Doughnuts",
             "Costa Drive Thru",
-            "West Cornwall Pasty Co.",
-            "Tango Ice Blast",
-            "Pret A Manger"
+            "northbound: Pret A Manger, West Cornwall Pasty Co."
         ],
         "shops": [
             "M&S Simply Food",
             "WHSmith",
-            "Top Gift"
+            "northbound: Top Gift"
         ]
     },
     "Trowell": {
@@ -1021,15 +1155,32 @@
             "Greggs",
             "KFC",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "M&S Coffee to Go",
-            "Tango Ice Blast"
+            "M&S Coffee to Go"
         ],
         "shops": [
             "M&S Simply Food",
             "Phone Tech",
             "WHSmith"
+        ]
+    },
+    "Warwick": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "Starbucks",
+            "Subway",
+            "The Good Breakfast",
+            "Krispy Kreme",
+            "Starbucks on the Go",
+            "Starbucks Drive Thru",
+            "and southbound: Pret A Manger"
+        ],
+        "shops": [
+            "Waitrose & Partners",
+            "WHSmith",
+            "and southbound: Top Gift"
         ]
     },
     "Watford_Gap": {
@@ -1040,11 +1191,8 @@
             "Costa Express",
             "Krispy Kreme",
             "Costa Drive Thru",
-            "Fresh Food Caf\u00e9",
-            "f'real Milkshakes",
-            "LEON",
-            "The Garden Square Deli",
-            "Coco di Mama"
+            "northbound: Coco di Mama, Fresh Food Caf\u00e9, f'real Milkshakes",
+            "and southbound: The Garden Square Deli, LEON"
         ],
         "shops": [
             "Phone Tech",
@@ -1061,15 +1209,12 @@
             "Pret A Manger",
             "West Cornwall Pasty Co.",
             "Costa Express",
-            "f'real  Milkshakes",
             "Krispy Kreme",
             "M&S Coffee to Go",
-            "Tango Ice Blast",
             "Costa Drive Thru"
         ],
         "shops": [
-            "M&S Simply Food",
-            "Top Gift",
+            "M&S Food",
             "WHSmith"
         ]
     },
@@ -1079,11 +1224,8 @@
             "Costa Coffee",
             "Greggs",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "Tango Ice Blast",
-            "West Cornwall Pasty Co.",
-            "Pret A Manger"
+            "and southbound: Pret A Manger, West Cornwall Pasty Co."
         ],
         "shops": [
             "M&S Simply Food",
@@ -1098,36 +1240,28 @@
             "Starbucks",
             "Subway",
             "The Good Breakfast",
-            "Jolly Rancher Slush",
             "Krispy Kreme",
-            "Starbucks on the",
-            "Starbucks Drive Thru",
-            "Hershey's Freeze",
-            "Reese's Freeze",
-            "The Phat Pasty Co.",
-            "Rollover",
-            "f'real Milkshakes"
+            "Starbucks on the Go",
+            "northbound: Starbucks Drive Thru, Hershey's Freeze, Reese's Freeze",
+            "and southbound: f'real Milkshakes, The Phat Pasty Co., Rollover"
         ],
         "shops": [
             "WHSmith",
-            "Top Gift",
-            "Waitrose & Partners"
+            "and southbound: Waitrose & Partners, Top Gift"
         ]
     },
     "Woolley_Edge": {
         "restaurants": [
-            "on both sides: Burger King",
+            "Burger King",
             "Costa Coffee",
             "Greggs",
             "Costa Express",
-            "f'real Milkshakes",
             "Krispy Kreme",
-            "Tango Ice Blast",
-            "M&S Coffee to Go"
+            "and southbound: M&S Coffee to Go"
         ],
         "shops": [
             "WHSmith",
-            "M&S Simply Food"
+            "and southbound: M&S Simply Food"
         ]
     }
 }
