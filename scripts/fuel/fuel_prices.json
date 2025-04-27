@@ -1,0 +1,457 @@
+[
+    {
+        "site_id": "u101fnnp8yzb",
+        "lat": 50.9669,
+        "lon": 0.096173,
+        "price_1": 138.8,
+        "price_2": 145.8
+    },
+    {
+        "site_id": "u12b5jrwy51b",
+        "lat": 52.061264,
+        "lon": 1.197083,
+        "price_1": 134.8,
+        "price_2": 141.8
+    },
+    {
+        "site_id": "u124qw88psv0",
+        "lat": 52.462489,
+        "lon": 0.28666,
+        "price_1": 140.8,
+        "price_2": 148.8
+    },
+    {
+        "site_id": "gcmg8dcg0n1p",
+        "lat": 52.662139,
+        "lon": -3.139685,
+        "price_1": null,
+        "price_2": 145.8
+    },
+    {
+        "site_id": "gcq4bhpx5gp9",
+        "lat": 52.537839,
+        "lon": -2.802029,
+        "price_1": 143.8,
+        "price_2": 148.8
+    },
+    {
+        "site_id": "gcq044g47vhh",
+        "lat": 52.04677,
+        "lon": -2.720323,
+        "price_1": 134.8,
+        "price_2": 143.8
+    },
+    {
+        "site_id": "u12gsgwb2j9y",
+        "lat": 52.665784,
+        "lon": 1.2727,
+        "price_1": null,
+        "price_2": 143.8
+    },
+    {
+        "site_id": "u12gev6eezzb",
+        "lat": 52.675966,
+        "lon": 1.223087,
+        "price_1": null,
+        "price_2": 143.8
+    },
+    {
+        "site_id": "gcpqv4phzzrt",
+        "lat": 51.823365,
+        "lon": -0.825005,
+        "price_1": 135.8,
+        "price_2": 144.8
+    },
+    {
+        "site_id": "gcjmnb068hbn",
+        "lat": 51.504362,
+        "lon": -3.570213,
+        "price_1": 135.8,
+        "price_2": 140.8
+    },
+    {
+        "site_id": "gcpv228yzupu",
+        "lat": 51.551779,
+        "lon": -0.339203,
+        "price_1": 138.8,
+        "price_2": 146.8
+    },
+    {
+        "site_id": "gcp1c24r7frz",
+        "lat": 50.933875,
+        "lon": -1.348057,
+        "price_1": 137.8,
+        "price_2": 144.8
+    },
+    {
+        "site_id": "gcput0dgbnbm",
+        "lat": 51.419443,
+        "lon": -0.128059,
+        "price_1": null,
+        "price_2": 147.8
+    },
+    {
+        "site_id": "gcpxn7pzk61f",
+        "lat": 51.873204,
+        "lon": -0.417639,
+        "price_1": null,
+        "price_2": 145.8
+    },
+    {
+        "site_id": "gcpvtsnr7grd",
+        "lat": 51.615032,
+        "lon": -0.101109,
+        "price_1": null,
+        "price_2": 145.8
+    },
+    {
+        "site_id": "gcrj646s0xk1",
+        "lat": 52.967187,
+        "lon": -1.314899,
+        "price_1": 137.8,
+        "price_2": 142.8
+    },
+    {
+        "site_id": "u10dgyvq5bx8",
+        "lat": 51.14651,
+        "lon": 0.875301,
+        "price_1": 139.8,
+        "price_2": 147.8
+    },
+    {
+        "site_id": "u104x1q4cce9",
+        "lat": 51.0718,
+        "lon": 0.315937,
+        "price_1": 140.8,
+        "price_2": 148.8
+    },
+    {
+        "site_id": "u1243hdmundq",
+        "lat": 52.4525,
+        "lon": 0.04721,
+        "price_1": 137.8,
+        "price_2": 143.8
+    },
+    {
+        "site_id": "gcppm8z8rhrf",
+        "lat": 51.9036,
+        "lon": -1.15394,
+        "price_1": null,
+        "price_2": 140.8
+    },
+    {
+        "site_id": "gcqdfjdub1k2",
+        "lat": 52.545683,
+        "lon": -2.017702,
+        "price_1": null,
+        "price_2": 145.8
+    },
+    {
+        "site_id": "gcn7vwmfq076",
+        "lat": 51.3189,
+        "lon": -2.21108,
+        "price_1": 136.8,
+        "price_2": 143.8
+    },
+    {
+        "site_id": "gcqdmx4vbbt3",
+        "lat": 52.4662,
+        "lon": -1.86386,
+        "price_1": 139.8,
+        "price_2": 146.8
+    },
+    {
+        "site_id": "gcpw62hpksnx",
+        "lat": 51.7249,
+        "lon": -0.598553,
+        "price_1": 142.8,
+        "price_2": null
+    },
+    {
+        "site_id": "gcrfgnmzstum",
+        "lat": 52.5503,
+        "lon": -0.211631,
+        "price_1": 136.8,
+        "price_2": null
+    },
+    {
+        "site_id": "u10q6y3965c9",
+        "lat": 51.7582,
+        "lon": 0.47456,
+        "price_1": null,
+        "price_2": 146.8
+    },
+    {
+        "site_id": "gcq11edvjb28",
+        "lat": 52.227117,
+        "lon": -2.742558,
+        "price_1": 141.8,
+        "price_2": 148.8
+    },
+    {
+        "site_id": "gcqfzgmq7vh0",
+        "lat": 52.533601,
+        "lon": -1.40986,
+        "price_1": 138.8,
+        "price_2": 144.8
+    },
+    {
+        "site_id": "gcjjyucqgp8d",
+        "lat": 51.663034,
+        "lon": -3.920273,
+        "price_1": 136.8,
+        "price_2": null
+    },
+    {
+        "site_id": "gcjm3zzvxzsn",
+        "lat": 51.591409,
+        "lon": -3.779302,
+        "price_1": 136.8,
+        "price_2": 143.8
+    },
+    {
+        "site_id": "gcpvt4wcxb26",
+        "lat": 51.605789,
+        "lon": -0.122233,
+        "price_1": 139.8,
+        "price_2": 146.8
+    },
+    {
+        "site_id": "gcpuvgg4nxzs",
+        "lat": 51.480946,
+        "lon": -0.094468,
+        "price_1": 136.8,
+        "price_2": 142.8
+    },
+    {
+        "site_id": "gcz02v4pkr3d",
+        "lat": 54.916445,
+        "lon": -1.37036,
+        "price_1": 136.8,
+        "price_2": null
+    },
+    {
+        "site_id": "gcq5yscqvvvr",
+        "lat": 52.717713,
+        "lon": -2.524885,
+        "price_1": null,
+        "price_2": 142.8
+    },
+    {
+        "site_id": "gcqe73z3bnnz",
+        "lat": 52.612486,
+        "lon": -1.956587,
+        "price_1": 137.8,
+        "price_2": 143.8
+    },
+    {
+        "site_id": "gcmy3c6d7svb",
+        "lat": 53.137161,
+        "lon": -3.083567,
+        "price_1": 138.8,
+        "price_2": 144.8
+    },
+    {
+        "site_id": "gcjgef0c95ph",
+        "lat": 51.251495,
+        "lon": -2.998185,
+        "price_1": 139.8,
+        "price_2": 146.8
+    },
+    {
+        "site_id": "u103324hnhj1",
+        "lat": 50.845435,
+        "lon": 0.409505,
+        "price_1": null,
+        "price_2": 144.8
+    },
+    {
+        "site_id": "gcqdex003p1p",
+        "lat": 52.509237,
+        "lon": -1.955522,
+        "price_1": 137.8,
+        "price_2": 144.8
+    },
+    {
+        "site_id": "gcmzgu3fqmc9",
+        "lat": 53.417318,
+        "lon": -2.996594,
+        "price_1": null,
+        "price_2": 144.8
+    },
+    {
+        "site_id": "gctctpg34pt1",
+        "lat": 53.743956,
+        "lon": -2.93978,
+        "price_1": 138.8,
+        "price_2": 142.8
+    },
+    {
+        "site_id": "gctfkhrefvtt",
+        "lat": 53.857028,
+        "lon": -2.977856,
+        "price_1": null,
+        "price_2": 144.8
+    },
+    {
+        "site_id": "gcqd6w8fmjqp",
+        "lat": 52.462879,
+        "lon": -1.998259,
+        "price_1": 136.8,
+        "price_2": null
+    },
+    {
+        "site_id": "gcqdvnk62zp6",
+        "lat": 52.549405,
+        "lon": -1.88377,
+        "price_1": 136.8,
+        "price_2": 143.8
+    },
+    {
+        "site_id": "gcmy2x6kjhm3",
+        "lat": 53.170418,
+        "lon": -3.138778,
+        "price_1": 137.8,
+        "price_2": 143.8
+    },
+    {
+        "site_id": "gcmwcrwndntb",
+        "lat": 53.260123,
+        "lon": -3.45236,
+        "price_1": 141.8,
+        "price_2": 146.8
+    },
+    {
+        "site_id": "u10mdbhc7k84",
+        "lat": 51.592036,
+        "lon": 0.479075,
+        "price_1": 135.8,
+        "price_2": 142.8
+    },
+    {
+        "site_id": "gcqdcf2xqyy1",
+        "lat": 52.528289,
+        "lon": -2.031486,
+        "price_1": 135.8,
+        "price_2": 142.8
+    },
+    {
+        "site_id": "u10z06qejt9q",
+        "lat": 51.868374,
+        "lon": 1.074838,
+        "price_1": 139.8,
+        "price_2": 147.8
+    },
+    {
+        "site_id": "gcqfwqvvmuhx",
+        "lat": 52.508706,
+        "lon": -1.475005,
+        "price_1": null,
+        "price_2": 147.8
+    },
+    {
+        "site_id": "gctqq3rgq458",
+        "lat": 54.543568,
+        "lon": -3.581624,
+        "price_1": 137.8,
+        "price_2": 146.8
+    },
+    {
+        "site_id": "gcxcwt0zbyww",
+        "lat": 53.730004,
+        "lon": -0.064847,
+        "price_1": null,
+        "price_2": 146.8
+    },
+    {
+        "site_id": "gcx0kbwgbkw1",
+        "lat": 53.48486,
+        "lon": -1.188221,
+        "price_1": 135.8,
+        "price_2": 144.8
+    },
+    {
+        "site_id": "gcqdmx4ghd51",
+        "lat": 52.465736,
+        "lon": -1.863702,
+        "price_1": 139.8,
+        "price_2": 146.8
+    },
+    {
+        "site_id": "gcx0w227tm7n",
+        "lat": 53.527394,
+        "lon": -1.131019,
+        "price_1": 136.8,
+        "price_2": 145.8
+    },
+    {
+        "site_id": "u10n6c4h8b2r",
+        "lat": 51.729901,
+        "lon": 0.123629,
+        "price_1": 136.8,
+        "price_2": 140.8
+    },
+    {
+        "site_id": "gcq1czndpyxf",
+        "lat": 52.377698,
+        "lon": -2.726326,
+        "price_1": 139.8,
+        "price_2": 146.8
+    },
+    {
+        "site_id": "gcqmy04ug1ef",
+        "lat": 53.042816,
+        "lon": -2.193355,
+        "price_1": null,
+        "price_2": 142.8
+    },
+    {
+        "site_id": "gcwycucveh38",
+        "lat": 54.651083,
+        "lon": -1.678374,
+        "price_1": 135.8,
+        "price_2": 142.8
+    },
+    {
+        "site_id": "gcqfhy6pr8qx",
+        "lat": 52.418392,
+        "lon": -1.545995,
+        "price_1": 140.8,
+        "price_2": 146.8
+    },
+    {
+        "site_id": "gcqp4qb3cc6x",
+        "lat": 53.299106,
+        "lon": -2.713201,
+        "price_1": 136.8,
+        "price_2": 143.8
+    },
+    {
+        "site_id": "gcqdmfucrgyx",
+        "lat": 52.4421,
+        "lon": -1.849825,
+        "price_1": null,
+        "price_2": 143.8
+    },
+    {
+        "site_id": "gcr5qw8hj0tb",
+        "lat": 52.638934,
+        "lon": -1.120383,
+        "price_1": 140.8,
+        "price_2": 145.8
+    },
+    {
+        "site_id": "gcqu6ktbnppj",
+        "lat": 52.803078,
+        "lon": -1.650772,
+        "price_1": 140.9,
+        "price_2": 147.9
+    },
+    {
+        "site_id": "gcnjjtf5qtmm",
+        "lat": 51.536079,
+        "lon": -2.567768,
+        "price_1": 137.8,
+        "price_2": 144.8
+    }
+]

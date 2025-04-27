@@ -203,12 +203,12 @@ def find_lowest_distance(combined_data : dict, pt : Point) -> FuelStation:
 
 
 if __name__ == "__main__":
-    # scrape_JSON()
+    scrape_JSON()
 
-    with open("combined_fuel_prices.json", "r") as file:
-        combined_data = json.load(file)
+    # with open("combined_fuel_prices.json", "r") as file:
+    #     combined_data = json.load(file)
 #     print(combined_data)
 
-    create_table()
-    fill_sites(combined_data)
+    # create_table()
+    # fill_sites(combined_data)
 #     fill_price_data(combined_data)

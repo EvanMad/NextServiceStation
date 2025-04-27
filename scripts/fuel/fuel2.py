@@ -1,0 +1,162 @@
+import requests
+import json
+import psycopg2
+from geopy.distance import geodesic
+import os
+from dotenv import load_dotenv
+from pydantic import BaseModel
+from typing import Optional
+
+
+# Load environment variables
+dotenv_path = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
+load_dotenv(dotenv_path)
+
+# Retailer URLs (same as before)
+retailers = {
+    "Applegreen UK": "https://applegreenstores.com/fuel-prices/data.json",
+    # "Ascona Group": "https://fuelprices.asconagroup.co.uk/newfuel.json",
+    # "Asda": "https://storelocator.asda.com/fuel_prices_data.json",
+    # "bp": "https://www.bp.com/en_gb/united-kingdom/home/fuelprices/fuel_prices_data.json",
+    # "Esso Tesco Alliance": "https://fuelprices.esso.co.uk/latestdata.json",
+    # "JET Retail UK": "https://jetlocal.co.uk/fuel_prices_data.json",
+    # "Karan Retail Ltd": "https://api2.krlmedia.com/integration/live_price/krl",
+    # "Morrisons": "https://www.morrisons.com/fuel-prices/fuel.json",
+    # "Moto": "https://moto-way.com/fuel-price/fuel_prices.json",
+    # "Motor Fuel Group": "https://fuel.motorfuelgroup.com/fuel_prices_data.json",
+    # "Rontec": "https://www.rontec-servicestations.co.uk/fuel-prices/data/fuel_prices_data.json",
+    # "Sainsbury’s": "https://api.sainsburys.co.uk/v1/exports/latest/fuel_prices_data.json",
+    # "SGN": "https://www.sgnretail.uk/files/data/SGN_daily_fuel_prices.json",
+    # "Shell": "https://www.shell.co.uk/fuel-prices-data.html",
+    # "Tesco": "https://www.tesco.com/fuel_prices/fuel_prices_data.json"
+}
+
+class Point(BaseModel):
+    lat: float
+    lon: float
+
+def connect_db():
+    host = "localhost"
+    user = os.getenv("POSTGRES_USER")
+    password = os.getenv("POSTGRES_PASSWORD")
+    dbname = os.getenv("POSTGRES_DBNAME")
+    sslmode = os.getenv("POSTGRES_SSLMODE")
+
+    conn_str = f"host={host} user={user} password={password} dbname={dbname} sslmode={sslmode}"
+
+    if not all([host, user, password, dbname, sslmode]):
+        raise ValueError("Missing one or more required PostgreSQL environment variables.")
+
+    try:
+        conn = psycopg2.connect(conn_str)
+        return conn
+    except psycopg2.Error as e:
+        print(f"Error connecting to database: {e}")
+        raise
+
+def scrape():
+    combined_data = []
+    for retailer, url in retailers.items():
+        try:
+            response = requests.get(url)
+            response.raise_for_status()
+            data = response.json()
+            # print(f"Data from {retailer}: {data}")
+
+            stations = data['stations']
+            for station in stations:
+                station_data = {
+                    # "name": station.get("name"),
+                    "site_id": station.get("site_id"),
+                    "lat" : station.get("location").get("latitude"),
+                    "lon" : station.get("location").get("longitude"),
+                    "price_1": station.get("prices").get("E10"),
+                    "price_2": station.get("prices").get("B7"),
+                }
+                combined_data.append(station_data)
+                
+        except requests.RequestException as e:
+            print(f"Error fetching data from {retailer}: {e}")
+        except json.JSONDecodeError as e:
+            print(f"Error decoding JSON from {retailer}: {e}")
+            
+    return combined_data
+
+def calculate_distance(pt0 : Point, pt1 : Point) -> float:
+    try:
+        # Wires are absolutley crossed here lol it's so stupid
+        point1 = (pt0.lat, pt0.lon)
+        point2 = (pt1.lon, pt1.lat)
+        distance = geodesic(point1, point2).km
+        return distance
+    except ValueError: # handles if the lat/long are not numeric
+        print("Invalid latitude or longitude.  Must be numeric.")
+        return None
+    except Exception as e: # Catches other potential errors like type errors.
+        print(f"An unexpected error occurred: {e}")
+        return None
+
+def TextToPoint(text: str) -> Point:
+    try:
+        text = text.replace("POINT(", "").replace(")", "")
+
+        lat_str, lon_str = text.split()
+
+        lat = float(lat_str)
+        lon = float(lon_str)
+
+        return Point(lat=lat, lon=lon)
+
+    except (ValueError, AttributeError):
+        raise ValueError("Invalid POINT format.  Expected POINT(lat lon).")
+
+def find_lowest_distance(combined_data : dict, pt : Point) :
+    shortest : int = 9999999
+    closest_station : dict = {}
+    for station in combined_data:
+        lat = (station.get("lat"))
+        lon = (station.get("lon"))
+
+        if lat == 0.0 or lon == 0.0:
+            continue
+
+        station_pt : Point = Point(lat=lat, lon=lon)
+        distance : float = calculate_distance(station_pt, pt)
+        if distance < shortest:
+            shortest = distance
+            closest_station = station
+    # print(closest_station)
+
+    site_id = str(closest_station.get('site_id'))
+    if closest_station.get('price_1') is None:
+        price_1 = 0.0
+    else:
+        price_1 = float(closest_station.get('price_1'))
+    
+    if closest_station.get('price_2') is None:
+        price_2 = 0.0
+    else:
+        price_2 = float(closest_station.get('price_2'))
+    return site_id, price_1, price_2, distance
+
+if __name__ == "__main__":
+    conn = connect_db()
+    cursor = conn.cursor()
+    
+    combined_data = scrape()
+    with open("fuel_prices.json", "w") as f:
+        json.dump(combined_data, f, indent=4)
+    
+    cursor.execute("SELECT name, ST_AsText(geom), motorway FROM service_stations")
+    stations = cursor.fetchall()
+    for station in stations:
+        station_location = (TextToPoint(station[1]))
+        
+        site_id, p1, p2, distance = find_lowest_distance(combined_data, station_location)
+        print(f"Closest station to {station[0]} is {site_id} with prices {p1} and {p2} - distance {distance:.2f} m")
+        
+        # for thing in combined_data:
+        #     location = Point(lat=thing.get("lat"), lon=thing.get("lon"))
+
+            # distance = calculate_distance(station_location, location)
+            # print(distance)
