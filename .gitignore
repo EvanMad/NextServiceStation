@@ -1,4 +1,8 @@
-web/nss-fe2/node_modules
-web/nss-fe2/.env.local
-web/nss-fe2/.env.production
+web/nss-fe/.env.local
+web/nss-fe/.env.production
 **/.DS_Store
+**/node_modules
+.env
+web/nss-fe/.env
+web/nss-fe/.env.local
+web/nss-fe/.env.production

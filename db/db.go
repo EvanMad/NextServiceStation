@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/joho/godotenv" // Import the godotenv package
-	_ "github.com/lib/pq"      // Import the PostgreSQL driver
+	"github.com/joho/godotenv"
+	_ "github.com/lib/pq"
 )
 
 // Database connection function
