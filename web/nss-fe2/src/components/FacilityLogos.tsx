@@ -5,6 +5,9 @@ import kfcLogo from "../assets/kfc-logo.svg";
 import starbucksLogo from "../assets/starbucks-logo.svg";
 import subwayLogo from "../assets/subway-logo.svg";
 import whsmithLogo from "../assets/whsmith-logo.svg";
+import mcdonaldsLogo from "../assets/mcdonalds.png";
+import costaLogo from "../assets/costa.svg";
+import tacobellLogo from "../assets/tacobell.svg";
 
 interface FacilityLogosProps {
   facilities: Facility[];
@@ -14,17 +17,20 @@ const facilityLogoMap: Record<string, string> = {
   "Burger King": burgerKingLogo,
   KFC: kfcLogo,
   Starbucks: starbucksLogo,
-  "Starbucks Drive Thru": starbucksLogo,
-  "Starbucks on the": starbucksLogo,
   Subway: subwayLogo,
   WHSmith: whsmithLogo,
+  "McDonald's": mcdonaldsLogo,
+  "Costa": costaLogo,
+  "Taco Bell": tacobellLogo,
 };
 
 // Map facility names to their canonical names (for deduplication)
 const canonicalNames: Record<string, string> = {
   Starbucks: "Starbucks",
   "Starbucks Drive Thru": "Starbucks",
-  "Starbucks on the": "Starbucks",
+  "Starbucks on the Go": "Starbucks",
+  "Costa Express": "Costa",
+  "Costa Coffee": "Costa",
 };
 
 export const FacilityLogos: React.FC<FacilityLogosProps> = ({ facilities }) => {

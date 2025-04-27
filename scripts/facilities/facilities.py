@@ -1,63 +1,42 @@
 import requests
 from lxml import html
 import json
+from bs4 import BeautifulSoup
 
-def get_services_info(url, mode="full"):
+def get_services_info(url):
     try:
         response = requests.get(url)
-        response.raise_for_status()
 
-        tree = html.fromstring(response.content)
-        restaurant_xpath = "/html/body/div[1]/section/article/div/div/p[3]/span[1]"
-        shops_xpath = "/html/body/div[1]/section/article/div/div/p[3]/span[2]"
+        if response.status_code == 200:
+            soup = BeautifulSoup(response.text, "html.parser")
 
-        restaurant_elements = tree.xpath(restaurant_xpath)
-        shops_elements = tree.xpath(shops_xpath)
+            catering_header = soup.find("b", string="Catering: ")
+            catering_options = []
+            if catering_header:
+                catering_list_items = catering_header.find_next_siblings("span")
+                catering_options = [item.text.strip() for item in catering_list_items]
 
-        restaurant_data = None
-        shops_data = None
+            shops_header = soup.find("b", string="Shops: ")
+            shops_options = []
+            if shops_header:
+                shops_list_items = shops_header.find_next_siblings("span")
+                shops_options = [item.text.strip() for item in shops_list_items]
 
-        if restaurant_elements:
-            restaurant_content = restaurant_elements[0].text_content().strip()
-            restaurant_info = restaurant_content.replace("Catering: on both sides:\xa0", "").replace("and southbound only:","southbound only:").replace("northbound only:","northbound only:").replace("Catering: ", "") #Remove Catering:
-            parts = restaurant_info.split("Goplus ")
-
-            both_sides = parts[0].strip().split(", ") if parts[0].strip() else []
-
-            northbound = []
-            southbound = []
-
-            for part in parts[1:]:
-                if "northbound only:" in part:
-                    northbound_str = part.split("northbound only:")[1].strip()
-                    northbound = northbound_str.split(", ") if northbound_str else []
-                elif "southbound only:" in part:
-                    southbound_str = part.split("southbound only:")[1].strip()
-                    southbound = southbound_str.split(", ") if southbound_str else []
-
-            if mode == "full":
-                restaurant_data = {
-                    "both_sides": both_sides,
-                    "northbound_only": northbound,
-                    "southbound_only": southbound,
-                }
-            elif mode == "lite":
-                all_restaurants = both_sides + northbound + southbound
-                restaurant_data = {"restaurants": all_restaurants}
-
-        if shops_elements:
-            shops_content = shops_elements[0].text_content().strip()
-            shops_info = shops_content.replace("Shops: ", "")
-            shops_data = {"shops": shops_info.split(", ")}
-
-        if restaurant_data or shops_data:
             combined_data = {}
-            if restaurant_data:
-                combined_data.update(restaurant_data)
-            if shops_data:
-                combined_data.update(shops_data)
+            if catering_options:
+                combined_data["restaurants"] = catering_options
+            else:
+                combined_data["restaurants"] = []
+            if shops_options:
+                combined_data["shops"] = shops_options
+            else:
+                combined_data["shops"] = []
             return combined_data
+
         else:
+            print(
+                f"Failed to retrieve the webpage. Status code: {response.status_code}"
+            )
             return None
 
     except requests.exceptions.RequestException as e:
@@ -85,15 +64,17 @@ stations = [
 base_url = "https://motorwayservices.uk/"
 
 if __name__ == "__main__":
-    mode = "lite"  # Change to "full" for full mode
+    i=0
     all_stations_data = {}
     for station in stations:
         url = base_url + station
-        station_data = get_services_info(url, mode)
+        station_data = get_services_info(url)
         if station_data:
             all_stations_data[station] = station_data
-        print("Completed", station)
+        i+=1
+        print(f"Completed {station}, index: {i}")
+    print(len(all_stations_data))
 
-    with open(f"facilities_{mode}.json", "w") as f:
+    with open(f"facilities.json", "w") as f:
         json.dump(all_stations_data, f, indent=4)
-    print(f"All restaurant and shop information saved to facilities_{mode}.json")
+    print(f"All restaurant and shop information saved to facilities.json")
