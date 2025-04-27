@@ -72,11 +72,12 @@ class Point(BaseModel):
     lon: float
 
 class Pump(BaseModel):
-    site_id : str
-    price_1 : float
-    price_2 : float
-    location : Point
-    brand : str
+    site_id: str
+    price_1: Optional[float] = 0.0
+    price_2: Optional[float] = 0.0
+    location: Point
+    brand: Optional[str] = ""
+
 
 def connect_db():
     host = "localhost"
@@ -97,7 +98,7 @@ def connect_db():
         print(f"Error connecting to database: {e}")
         raise
 
-def scrape():
+def scrape() -> list[Pump]:
     combined_data = []
     for retailer, url in retailers.items():
         try:
@@ -108,16 +109,14 @@ def scrape():
 
             stations = data['stations']
             for station in stations:
-                station_data = {
-                    # "name": station.get("name"),
-                    "site_id": station.get("site_id"),
-                    "lat" : station.get("location").get("latitude"),
-                    "lon" : station.get("location").get("longitude"),
-                    "price_1": station.get("prices").get("E10"),
-                    "price_2": station.get("prices").get("B7"),
-                    "brand": station.get("brand"),
-                }
-                combined_data.append(station_data)
+                pump_data = Pump(
+                    site_id=station.get("site_id"),
+                    price_1=station.get("prices").get("E10"),
+                    price_2=station.get("prices").get("B7"),
+                    location=Point(lat=station.get("location").get("latitude"), lon=station.get("location").get("longitude")),
+                    brand=station.get("brand")
+                )
+                combined_data.append(pump_data)
             
             print(f"Data from {retailer} added successfully.")
                 
@@ -154,42 +153,19 @@ def TextToPoint(text: str) -> Point:
     except (ValueError, AttributeError):
         raise ValueError("Invalid POINT format.  Expected POINT(lat lon).")
 
-def find_lowest_distance(combined_data : dict, pt : Point) -> (Pump, float):
+def find_lowest_distance(combined_data : list[Pump], pt : Point) -> (Pump, float):
     shortest : float = 9999999.9
-    closest_station : dict = {}
-    for station in combined_data:
-        lat = (station.get("lat"))
-        lon = (station.get("lon"))
-
-        if lat == 0.0 or lon == 0.0:
+    closest_pump : Pump = None
+    for pump in combined_data:
+        if pump.location.lat == 0.0 or pump.location.lon == 0.0:
             continue
 
-        station_pt : Point = Point(lat=lat, lon=lon)
-        dist : float = calculate_distance(station_pt, pt)
+        dist : float = calculate_distance(pump.location, pt)
         if dist < shortest:
             shortest = dist
-            closest_station = station
+            closest_pump = pump
 
-    site_id = str(closest_station.get('site_id'))
-    # print(f"{pt.lat}, {pt.lon} : {closest_station.get('lat')}, {closest_station.get('lon')} : {shortest}")
-    if closest_station.get('price_1') is None:
-        price_1 = 0.0
-    else:
-        price_1 = float(closest_station.get('price_1'))
-    
-    if closest_station.get('price_2') is None:
-        price_2 = 0.0
-    else:
-        price_2 = float(closest_station.get('price_2'))
-        
-    station = Pump(
-        site_id=site_id,
-        price_1=price_1,
-        price_2=price_2,
-        location=Point(lat=closest_station.get('lat'), lon=closest_station.get('lon')),
-        brand=closest_station.get('brand')
-    )
-    return station, shortest
+    return closest_pump, shortest
 
 def create_table() -> None:
     conn = connect_db()
@@ -222,9 +198,10 @@ if __name__ == "__main__":
     drop_table()
     create_table()
     
-    combined_data = scrape()
+    pumps = scrape()
+    serializable_data = [pump.model_dump() for pump in pumps]
     with open("fuel_prices.json", "w") as f:
-        json.dump(combined_data, f, indent=4)
+        json.dump(serializable_data, f, indent=4)
     
     cursor.execute("SELECT name, ST_AsText(geom), motorway FROM service_stations")
     stations = cursor.fetchall()
@@ -238,7 +215,7 @@ if __name__ == "__main__":
         else:
             station_location = (TextToPoint(station[1]))
             
-            fuel_station, dist = find_lowest_distance(combined_data, station_location)
+            fuel_station, dist = find_lowest_distance(pumps, station_location)
             print("{0},{1}, {2},{3}, {4}".format(fuel_station.location.lat, fuel_station.location.lon, station_location.lat, station_location.lon, station_name))
                     
             cursor.execute('''
