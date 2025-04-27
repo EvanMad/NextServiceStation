@@ -32,6 +32,7 @@ retailers = {
 
 # Service stations with no data
 # These stations are known to have no data available from the CMA data
+# This list was generated with the attached location-viewer
 service_stations_nodata = [
     'Abington',
     'Burtonwood',
@@ -65,12 +66,12 @@ headers = {
     # 'Cache-Control': 'max-age=0',
 }
 
+# Define the data models for a geospatial point and a fuel pump
 class Point(BaseModel):
     lat: float
     lon: float
 
-class FuelStation(BaseModel):
-    service_station_name: str
+class Pump(BaseModel):
     site_id : str
     price_1 : float
     price_2 : float
@@ -128,11 +129,7 @@ def scrape():
     return combined_data
 
 def calculate_distance(pt0 : Point, pt1 : Point) -> float:
-    try:
-        # Wires are absolutley crossed here lol it's so stupid
-        # point1 = (pt0.lat, pt0.lon)
-        # point2 = (pt1.lon, pt1.lat)
-        
+    try:        
         point1 = (pt0.lat, pt0.lon)
         point2 = (pt1.lat, pt1.lon)
         dist = distance.distance(point1, point2).km
@@ -157,7 +154,7 @@ def TextToPoint(text: str) -> Point:
     except (ValueError, AttributeError):
         raise ValueError("Invalid POINT format.  Expected POINT(lat lon).")
 
-def find_lowest_distance(combined_data : dict, pt : Point):
+def find_lowest_distance(combined_data : dict, pt : Point) -> (Pump, float):
     shortest : float = 9999999.9
     closest_station : dict = {}
     for station in combined_data:
@@ -184,12 +181,19 @@ def find_lowest_distance(combined_data : dict, pt : Point):
         price_2 = 0.0
     else:
         price_2 = float(closest_station.get('price_2'))
-    return site_id, price_1, price_2, shortest, closest_station.get('lat'), closest_station.get('lon'), closest_station.get('brand')
+        
+    station = Pump(
+        site_id=site_id,
+        price_1=price_1,
+        price_2=price_2,
+        location=Point(lat=closest_station.get('lat'), lon=closest_station.get('lon')),
+        brand=closest_station.get('brand')
+    )
+    return station, shortest
 
 def create_table() -> None:
     conn = connect_db()
     cursor = conn.cursor()
-    # Create the fuel_prices table
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS fuel_prices (
             service_station_name TEXT,
@@ -207,7 +211,6 @@ def create_table() -> None:
 def drop_table() -> None:
     conn = connect_db()
     cursor = conn.cursor()
-    # Drop the fuel_prices table
     cursor.execute('DROP TABLE IF EXISTS fuel_prices')
     conn.commit()
     print("table dropped")
@@ -231,17 +234,17 @@ if __name__ == "__main__":
             cursor.execute('''
                 INSERT INTO fuel_prices (service_station_name, site_id, price_1, price_2, brand, distance)
                 VALUES (%s, %s, %s, %s, %s, %s)
-            ''', (station_name, '', 0.0, 0.0, '', 0.0))  # Insert with blank/default values
+            ''', (station_name, '', 0.0, 0.0, '', 0.0)) 
         else:
             station_location = (TextToPoint(station[1]))
             
-            site_id, p1, p2, dist, fuel_lat, fuel_lon, brand = find_lowest_distance(combined_data, station_location)
-            print("{0},{1}, {2},{3}, {4}".format(fuel_lat, fuel_lon, station_location.lat, station_location.lon, station_name))
+            fuel_station, dist = find_lowest_distance(combined_data, station_location)
+            print("{0},{1}, {2},{3}, {4}".format(fuel_station.location.lat, fuel_station.location.lon, station_location.lat, station_location.lon, station_name))
                     
             cursor.execute('''
                 INSERT INTO fuel_prices (service_station_name, site_id, price_1, price_2, brand, distance)
                 VALUES (%s, %s, %s, %s, %s, %s)
-            ''', (station_name, site_id, p1, p2, brand, dist))
+            ''', (station_name, fuel_station.site_id, fuel_station.price_1, fuel_station.price_2, fuel_station.brand, dist))
 
 
     conn.commit()
