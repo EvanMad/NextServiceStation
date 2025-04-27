@@ -1,12 +1,11 @@
 import requests
 import json
 import psycopg2
-from geopy.distance import geodesic
+from geopy import distance
 import os
 from dotenv import load_dotenv
 from pydantic import BaseModel
 from typing import Optional
-
 
 # Load environment variables
 dotenv_path = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
@@ -28,70 +27,57 @@ retailers = {
     "Sainsbury’s": "https://api.sainsburys.co.uk/v1/exports/latest/fuel_prices_data.json",
     "SGN": "https://www.sgnretail.uk/files/data/SGN_daily_fuel_prices.json",
     "Shell": "https://www.shell.co.uk/fuel-prices-data.html",
-    "Tesco": "https://www.tesco.com/fuel_prices/fuel_prices_data.json"
+    # "Tesco": "https://www.tesco.com/fuel_prices/fuel_prices_data.json"
 }
 
+# Service stations with no data
+# These stations are known to have no data available from the CMA data
+# This list was generated with the attached location-viewer
+service_stations_nodata = [
+    'Abington',
+    'Burtonwood',
+    'Charnock Richard',
+    'Corley',
+    'Fleet',
+    'Gloucester',
+    'Gordano',
+    'Hartshead Moor',
+    'Keele',
+    'Leicester Forest East',
+    'London Gateway',
+    'Membury',
+    'Newport Pagnell',
+    'Oxford',
+    'Rivington',
+    'Skelton Lake',
+    'Tebay',
+    'Telford',
+    'Warwick',
+    'Woodall'
+]
+
+headers = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36',
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+    # 'Accept-Language': 'en-US,en;q=0.5',
+    # 'Accept-Encoding': 'gzip, deflate, br',
+    # 'Connection': 'keep-alive',
+    # 'Upgrade-Insecure-Requests': '1',
+    # 'Cache-Control': 'max-age=0',
+}
+
+# Define the data models for a geospatial point and a fuel pump
 class Point(BaseModel):
     lat: float
     lon: float
 
-class FuelStation(BaseModel):
-    service_station_name: str
-    site_id : str
-    price_1 : float
-    price_2 : float
+class Pump(BaseModel):
+    site_id: str
+    price_1: Optional[float] = 0.0
+    price_2: Optional[float] = 0.0
+    location: Point
+    brand: Optional[str] = ""
 
-class ServiceStation(BaseModel):
-    name : str
-    wkt : str
-    motorway : str
-    pt : Optional[Point]
-
-def calculate_distance(pt0 : Point, pt1 : Point) -> float:
-    try:
-        # Wires are absolutley crossed here lol it's so stupid
-        point1 = (pt0.lat, pt0.lon)
-        point2 = (pt1.lon, pt1.lat)
-        distance = geodesic(point1, point2).km
-        return distance
-    except ValueError: # handles if the lat/long are not numeric
-        print("Invalid latitude or longitude.  Must be numeric.")
-        return None
-    except Exception as e: # Catches other potential errors like type errors.
-        print(f"An unexpected error occurred: {e}")
-        return None
-
-
-def TextToPoint(text: str) -> Point:
-    try:
-        text = text.replace("POINT(", "").replace(")", "")
-
-        lat_str, lon_str = text.split()
-
-        lat = float(lat_str)
-        lon = float(lon_str)
-
-        return Point(lat=lat, lon=lon)
-
-    except (ValueError, AttributeError):
-        raise ValueError("Invalid POINT format.  Expected POINT(lat lon).")
-
-
-def create_table() -> None:
-    conn = connect_db()
-    cursor = conn.cursor()
-    # Create the fuel_prices table
-    cursor.execute('''
-        CREATE TABLE IF NOT EXISTS fuel_prices (
-            service_station_name TEXT,
-            site_id TEXT DEFAULT NULL,
-            price_1 REAL DEFAULT 0.0,
-            price_2 REAL DEFAULT 0.0,
-            FOREIGN KEY (service_station_name) REFERENCES service_stations(name)
-        )
-    ''')
-    conn.commit()
-    print("table created")
 
 def connect_db():
     host = "localhost"
@@ -112,103 +98,133 @@ def connect_db():
         print(f"Error connecting to database: {e}")
         raise
 
-def scrape_JSON() -> None:
-    all_fuel_data = []
+def scrape() -> list[Pump]:
+    combined_data = []
     for retailer, url in retailers.items():
         try:
-            response = requests.get(url)
+            response = requests.get(url, headers=headers)
+            response.raise_for_status()
             data = response.json()
-            for station in data.get('stations', []):
-                fuel_data = {
-                    "retailer": retailer,
-                    "site_id": station.get("site_id"),
-                    "brand": station.get("brand"),
-                    "address": station.get("address"),
-                    "postcode": station.get("postcode"),
-                    "latitude": station.get("location", {}).get("latitude"),
-                    "longitude": station.get("location", {}).get("longitude"),
-                    "prices": station.get("prices", {})
-                }
-                all_fuel_data.append(fuel_data)
-        except Exception as e:
+            # print(f"Data from {retailer}: {data}")
+
+            stations = data['stations']
+            for station in stations:
+                pump_data = Pump(
+                    site_id=station.get("site_id"),
+                    price_1=station.get("prices").get("E10"),
+                    price_2=station.get("prices").get("B7"),
+                    location=Point(lat=station.get("location").get("latitude"), lon=station.get("location").get("longitude")),
+                    brand=station.get("brand")
+                )
+                combined_data.append(pump_data)
+            
+            print(f"Data from {retailer} added successfully.")
+                
+        except requests.RequestException as e:
             print(f"Error fetching data from {retailer}: {e}")
+        except json.JSONDecodeError as e:
+            print(f"Error decoding JSON from {retailer}: {e}")
+            
+    return combined_data
 
-    combined_data = {
-        "last_updated": "01/12/2024 00:00:00",  # Or make this dynamic
-        "stations": all_fuel_data
-    }
+def calculate_distance(pt0 : Point, pt1 : Point) -> float:
+    try:        
+        point1 = (pt0.lat, pt0.lon)
+        point2 = (pt1.lat, pt1.lon)
+        dist = distance.distance(point1, point2).km
+        return dist
+    except ValueError: # handles if the lat/long are not numeric
+        print("Invalid latitude or longitude.  Must be numeric.")
+        return None
+    except Exception as e: # Catches other potential errors like type errors.
+        print(f"An unexpected error occurred: {e}")
+        return None
 
-    with open('combined_fuel_prices.json', 'w') as outfile:
-        json.dump(combined_data, outfile, indent=4)
-    print("Combined fuel prices data saved to 'combined_fuel_prices.json'.")
+def TextToPoint(text: str) -> Point:
+    try:
+        text = text.replace("POINT(", "").replace(")", "")
 
+        lon_str, lat_str = text.split()
 
-def get_price(site_id : str, combined_data : dict):
-    for station in combined_data.get('stations', []):
-        if station.get('site_id') == site_id:
-            return station.get("prices")
-    return None
+        lat = float(lat_str)
+        lon = float(lon_str)
+        return Point(lat=lat, lon=lon)
 
+    except (ValueError, AttributeError):
+        raise ValueError("Invalid POINT format.  Expected POINT(lat lon).")
 
-def fill_sites(combined_data : dict):
-    conn = connect_db()
-    cursor = conn.cursor()
-
-    cursor.execute("SELECT name, ST_AsText(geom), motorway FROM service_stations")
-    stations = cursor.fetchall()
-    for s in stations:
-        station : ServiceStation = ServiceStation(name=s[0], wkt=s[1], motorway=s[2], pt=None)
-        station.pt = TextToPoint(station.wkt)
-        closest_fuel : FuelStation = find_lowest_distance(combined_data, station.pt)
-
-        cursor.execute('''
-            INSERT INTO fuel_prices (service_station_name, site_id, price_1, price_2)
-            VALUES (%s, %s, %s, %s)
-        ''', (station.name, closest_fuel.site_id, closest_fuel.price_1, closest_fuel.price_2))
-
-        print("Writing {0} for {1}".format(station.name, closest_fuel.site_id))
-
-    conn.commit()
-
-    if conn:
-        cursor.close()
-        conn.close()
-
-def find_lowest_distance(combined_data : dict, pt : Point) -> FuelStation:
-    shortest : int = 9999999
-    closest_station : FuelStation = None
-    for station in combined_data.get('stations', []):
-        lat = (station.get("latitude"))
-        lon = (station.get("longitude"))
-
-        if lat == 0.0 or lon == 0.0:
+def find_lowest_distance(combined_data : list[Pump], pt : Point) -> (Pump, float):
+    shortest : float = 9999999.9
+    closest_pump : Pump = None
+    for pump in combined_data:
+        if pump.location.lat == 0.0 or pump.location.lon == 0.0:
             continue
 
-        station_pt : Point = Point(lat=lat, lon=lon)
-        distance : float = calculate_distance(station_pt, pt)
-        if distance < shortest:
-            shortest = distance
-            closest_station = station
+        dist : float = calculate_distance(pump.location, pt)
+        if dist < shortest:
+            shortest = dist
+            closest_pump = pump
 
-    site_id = str(closest_station.get('site_id'))
-    price_1 = float(closest_station.get('prices').get('E10'))
-    price_2 = float(closest_station.get('prices').get('B7'))
-    ss = FuelStation(
-        service_station_name="test",
-        site_id=site_id,
-        price_1=price_1,
-        price_2=price_2
-    )
-    return ss
+    return closest_pump, shortest
+
+def create_table() -> None:
+    conn = connect_db()
+    cursor = conn.cursor()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS fuel_prices (
+            service_station_name TEXT,
+            site_id TEXT DEFAULT NULL,
+            price_1 REAL DEFAULT 0.0,
+            price_2 REAL DEFAULT 0.0,
+            brand TEXT DEFAULT NULL,
+            distance REAL DEFAULT 0.0,
+            FOREIGN KEY (service_station_name) REFERENCES service_stations(name)
+        )
+    ''')
+    conn.commit()
+    print("table created")
+
+def drop_table() -> None:
+    conn = connect_db()
+    cursor = conn.cursor()
+    cursor.execute('DROP TABLE IF EXISTS fuel_prices')
+    conn.commit()
+    print("table dropped")
 
 
 if __name__ == "__main__":
-    scrape_JSON()
+    conn = connect_db()
+    cursor = conn.cursor()
+    drop_table()
+    create_table()
+    
+    pumps = scrape()
+    serializable_data = [pump.model_dump() for pump in pumps]
+    with open("fuel_prices.json", "w") as f:
+        json.dump(serializable_data, f, indent=4)
+    
+    cursor.execute("SELECT name, ST_AsText(geom), motorway FROM service_stations")
+    stations = cursor.fetchall()
+    for station in stations:
+        station_name = station[0]
+        if station_name in service_stations_nodata:
+            cursor.execute('''
+                INSERT INTO fuel_prices (service_station_name, site_id, price_1, price_2, brand, distance)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            ''', (station_name, '', 0.0, 0.0, '', 0.0)) 
+        else:
+            station_location = (TextToPoint(station[1]))
+            
+            fuel_station, dist = find_lowest_distance(pumps, station_location)
+            print("{0},{1}, {2},{3}, {4}".format(fuel_station.location.lat, fuel_station.location.lon, station_location.lat, station_location.lon, station_name))
+                    
+            cursor.execute('''
+                INSERT INTO fuel_prices (service_station_name, site_id, price_1, price_2, brand, distance)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            ''', (station_name, fuel_station.site_id, fuel_station.price_1, fuel_station.price_2, fuel_station.brand, dist))
 
-    # with open("combined_fuel_prices.json", "r") as file:
-    #     combined_data = json.load(file)
-#     print(combined_data)
 
-    # create_table()
-    # fill_sites(combined_data)
-#     fill_price_data(combined_data)
+    conn.commit()
+    if conn:
+        cursor.close()
+        conn.close()
