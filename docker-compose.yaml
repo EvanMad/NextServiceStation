@@ -28,7 +28,7 @@ services:
       - .:/app
 
   frontend:
-    build: ./web/nss-fe2
+    build: ./web/nss-fe
     container_name: frontend
     restart: always
     ports:
