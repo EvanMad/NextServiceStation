@@ -1,4 +1,4 @@
-# Facilities tool
+# Facilities data pipeline tool
 
 This is the tool that collects the facilities data for NextServiceStation.co.uk.
 
