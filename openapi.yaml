@@ -1,0 +1,129 @@
+openapi: 3.0.0
+info:
+  title: NSS Service
+  version: 1.0.0
+  description: API for finding service stations near a route segment.
+
+paths:
+  /health:
+    get:
+      summary: Health Check
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  STATUS:
+                    type: string
+                    example: UP
+
+  /nss:
+    post:
+      summary: Get nearest service stations towards the destination
+      operationId: postNSS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NSSRequest'
+      responses:
+        '200':
+          description: Successfully retrieved service stations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ServiceStation'
+        '400':
+          description: Bad Request (e.g., invalid JSON payload)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not Found (e.g., no service stations found near the route)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Point:
+      type: object
+      required:
+        - lat
+        - lon
+      properties:
+        lat:
+          type: number
+          format: double
+          description: Latitude coordinate
+          example: 53.616683
+        lon:
+          type: number
+          format: double
+          description: Longitude coordinate
+          example: -1.551628
+
+    NSSRequest:
+      type: object
+      required:
+        - loc0
+        - loc1
+      properties:
+        loc0:
+          $ref: '#/components/schemas/Point'
+          description: Starting point of the route segment
+        loc1:
+          $ref: '#/components/schemas/Point'
+          description: Ending point of the route segment
+        demoMode:
+          type: boolean
+          description: Enable demo mode to use predefined coordinates
+          default: false
+
+    ServiceStation:
+      type: object
+      properties:
+        ID:
+          type: integer
+          description: Unique identifier for the service station
+          example: 123
+        Name:
+          type: string
+          description: Name of the service station
+          example: Woolley Edge Services
+        Lat:
+          type: number
+          format: double
+          description: Latitude of the service station
+          example: 53.62
+        Lon:
+          type: number
+          format: double
+          description: Longitude of the service station
+          example: -1.55
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Description of the error
+          example: "required field 'loc0' is not set"
