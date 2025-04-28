@@ -41,5 +41,10 @@ help:
 	@echo "Available make targets:"
 	@grep -E '^[a-zA-Z0-9_]+:' Makefile | sed 's/://' | awk '{print "  ", $$0}'
 
+# Python tests
+api-test:
+	@echo "Running API tests..."
+	@(cd python/testpy && uv run pytest -v)
+
 # Default target
 .DEFAULT_GOAL := help

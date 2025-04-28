@@ -16,7 +16,7 @@ class Outcomes(Enum):
 class Point(BaseModel):
     lat: float
     lon: float
-    
+
 class SimpleTestCase(BaseModel):
     loc0 : Point
     loc1 : Point
@@ -30,23 +30,80 @@ def run_simple_case(api : DefaultApi, case : SimpleTestCase):
         demoMode=False
     )
     response = api.post_nss(nss_request=req)
-    assert(len(response.stations) == case.expected_stations_number)
-    pass
+    assert len(response.stations) == case.expected_stations_number
 
-def main():
-        
+def get_api_client() -> DefaultApi:
     configuration = Configuration(
-    host="https://api.nextservicestation.co.uk"
+        host="https://api.nextservicestation.co.uk"
     )
     api_client = ApiClient(configuration)
-    api = DefaultApi(api_client)
-    
-    case0 = SimpleTestCase(
+    return DefaultApi(api_client)
+
+def test_simple_case_0():
+    api = get_api_client()
+    case = SimpleTestCase(
         loc0=Point(lat=53.616683, lon=-1.551628),
         loc1=Point(lat=53.616568, lon=-1.551672),
         expected_stations_number=5
     )
-    run_simple_case(api, case0)
+    run_simple_case(api, case)
+
+# M6 heading west, should contain all 5 stations on M6
+def test_M6_west():
+    # 52.405698, -1.202540
+    # 52.405738, -1.203239
+    api = get_api_client()
+    case = SimpleTestCase(
+        loc0=Point(lat=52.405698, lon=-1.202540),
+        loc1=Point(lat=52.405738, lon=-1.203239),
+        expected_stations_number=5
+    )
+    run_simple_case(api, case)
     
+def test_M6_east():
+    # 52.503266, -1.741609
+    # 52.501986, -1.741084
+    api = get_api_client()
+    case = SimpleTestCase(
+        loc0=Point(lat=52.503266, lon=-1.741609),
+        loc1=Point(lat=52.501986, lon=-1.741084),
+        expected_stations_number=1
+    )
+    run_simple_case(api, case)
+
+def test_M5_north():
+    # 52.015876, -2.120503
+    # 52.016480, -2.120215
+    api = get_api_client()
+    case = SimpleTestCase(
+        loc0=Point(lat=52.015876, lon=-2.120503),
+        loc1=Point(lat=52.016480, lon=-2.120215),
+        expected_stations_number=2
+    )
+    run_simple_case(api, case)
+
+def test_M5_south():
+    # 51.933115, -2.135214
+    # 51.932650, -2.135542
+    api = get_api_client()
+    case = SimpleTestCase(
+        loc0=Point(lat=51.933115, lon=-2.135214),
+        loc1=Point(lat=51.932650, lon=-2.135542),
+        expected_stations_number=5
+    )
+    run_simple_case(api, case)
+
+def test_M40_north():
+    # 51.886520, -1.204916
+    # 51.887076, -1.205029
+    api = get_api_client()
+    case = SimpleTestCase(
+        loc0=Point(lat=51.886520, lon=-1.204916),
+        loc1=Point(lat=51.887076, lon=-1.205029),
+        expected_stations_number=2
+    )
+    run_simple_case(api, case)  
+
 if __name__ == "__main__":
-    main()
+    test_simple_case_0()
+    test_simple_case_1()
