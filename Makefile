@@ -46,5 +46,8 @@ api-test:
 	@echo "Running API tests..."
 	@(cd python/testpy && uv run pytest -v)
 
+make python-api-generate:
+	@echo "Generating Python API client..."
+	@openapi-generator generate -i openapi.yaml -g python -o ./python/python-client
 # Default target
 .DEFAULT_GOAL := help
