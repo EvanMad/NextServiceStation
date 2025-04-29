@@ -21,7 +21,11 @@ func main() {
 	if err != nil {
 		log.Fatalf("Failed to connect to DB: %v", err)
 	}
-	defer nssDB.Close()
+	defer func() {
+		if err := nssDB.Close(); err != nil {
+			log.Printf("Error closing DB: %v", err)
+		}
+	}()
 
 	r := gin.Default()
 
