@@ -1,7 +1,7 @@
 import requests
-from lxml import html
 import json
 from bs4 import BeautifulSoup
+
 
 def get_services_info(url):
     try:
@@ -46,35 +46,107 @@ def get_services_info(url):
         print(f"An unexpected error occurred: {e}")
         return None
 
+
+# TODO: Collect names of service stations from DB instead of hardcoding
 stations = [
-    "Abington", "Annandale_Water", "Baldock", "Beaconsfield", "Birch", "Birchanger_Green", "Blackburn_with_Darwen",
-    "Bothwell", "Bridgwater", "Burton-in-Kendal", "Burtonwood", "Cardiff_Gate", "Cardiff_West", "Charnock_Richard",
-    "Cherwell_Valley", "Chester", "Chieveley", "Clacket_Lane", "Cobham", "Corley", "Cullompton", "Donington_Park",
-    "Durham", "Exeter", "Ferrybridge", "Fleet", "Frankley", "Gloucester", "Gordano", "Grantham_North",
-    "Gretna_Green", "Hamilton", "Hartshead_Moor", "Heston", "Hilton_Park", "Hopwood_Park", "Keele",
-    "Killington_Lake", "Kinross", "Knutsford", "Lancaster_(Forton)", "Leicester_Forest_East", "Leigh_Delamere",
-    "London_Gateway", "Magor", "Maidstone", "Medway", "Membury", "Newport_Pagnell", "Northampton",
-    "Norton_Canes", "Oxford", "Pease_Pottage", "Reading", "Rivington", "Rownhams", "Sandbach", "Sarn_Park",
-    "Scotch_Corner", "Sedgemoor", "Severn_View", "Skelton_Lake", "South_Mimms", "Southwaite", "Stafford",
-    "Stirling", "Strensham", "Swansea", "Tamworth", "Taunton_Deane", "Tebay", "Telford", "Thurrock",
-    "Tibshelf", "Toddington", "Trowell", "Warwick", "Watford_Gap", "Wetherby", "Winchester", "Woodall",
-    "Woolley_Edge"
+    "Abington",
+    "Annandale_Water",
+    "Baldock",
+    "Beaconsfield",
+    "Birch",
+    "Birchanger_Green",
+    "Blackburn_with_Darwen",
+    "Bothwell",
+    "Bridgwater",
+    "Burton-in-Kendal",
+    "Burtonwood",
+    "Cardiff_Gate",
+    "Cardiff_West",
+    "Charnock_Richard",
+    "Cherwell_Valley",
+    "Chester",
+    "Chieveley",
+    "Clacket_Lane",
+    "Cobham",
+    "Corley",
+    "Cullompton",
+    "Donington_Park",
+    "Durham",
+    "Exeter",
+    "Ferrybridge",
+    "Fleet",
+    "Frankley",
+    "Gloucester",
+    "Gordano",
+    "Grantham_North",
+    "Gretna_Green",
+    "Hamilton",
+    "Hartshead_Moor",
+    "Heston",
+    "Hilton_Park",
+    "Hopwood_Park",
+    "Keele",
+    "Killington_Lake",
+    "Kinross",
+    "Knutsford",
+    "Lancaster_(Forton)",
+    "Leicester_Forest_East",
+    "Leigh_Delamere",
+    "London_Gateway",
+    "Magor",
+    "Maidstone",
+    "Medway",
+    "Membury",
+    "Newport_Pagnell",
+    "Northampton",
+    "Norton_Canes",
+    "Oxford",
+    "Pease_Pottage",
+    "Reading",
+    "Rivington",
+    "Rownhams",
+    "Sandbach",
+    "Sarn_Park",
+    "Scotch_Corner",
+    "Sedgemoor",
+    "Severn_View",
+    "Skelton_Lake",
+    "South_Mimms",
+    "Southwaite",
+    "Stafford",
+    "Stirling",
+    "Strensham",
+    "Swansea",
+    "Tamworth",
+    "Taunton_Deane",
+    "Tebay",
+    "Telford",
+    "Thurrock",
+    "Tibshelf",
+    "Toddington",
+    "Trowell",
+    "Warwick",
+    "Watford_Gap",
+    "Wetherby",
+    "Winchester",
+    "Woodall",
+    "Woolley_Edge",
 ]
 
 base_url = "https://motorwayservices.uk/"
 
 if __name__ == "__main__":
-    i=0
+    i = 0
     all_stations_data = {}
     for station in stations:
         url = base_url + station
         station_data = get_services_info(url)
         if station_data:
             all_stations_data[station] = station_data
-        i+=1
+        i += 1
         print(f"Completed {station}, index: {i}")
     print(len(all_stations_data))
 
-    with open(f"facilities.json", "w") as f:
+    with open("facilities.json", "w") as f:
         json.dump(all_stations_data, f, indent=4)
-    print(f"All restaurant and shop information saved to facilities.json")
+    print("All restaurant and shop information saved to facilities.json")
