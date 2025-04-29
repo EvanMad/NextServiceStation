@@ -1,4 +1,4 @@
-name: Ruff
+name: Lint and Format
 on: [ push, pull_request, workflow_dispatch ]
 jobs:
   lint:
@@ -9,7 +9,7 @@ jobs:
         with: 
           version: latest
           args: "format --check --diff"
-          
+
   format:
     runs-on: ubuntu-latest
     steps:
