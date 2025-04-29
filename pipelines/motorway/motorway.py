@@ -4,7 +4,6 @@ from shapely.geometry import Point
 from sqlalchemy import create_engine, text
 import os
 from dotenv import load_dotenv
-from sqlalchemy.dialects.postgresql import insert
 
 dotenv_path = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
 load_dotenv(dotenv_path)
