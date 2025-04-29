@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"log"
 )
 
 type Point struct {
@@ -21,7 +22,7 @@ type Motorway struct {
 	ServiceStations []ServiceStation `db:"service_stations"`
 }
 
-var NoServiceStationsErr = errors.New("no service stations")
+var ErrNoServiceStations = errors.New("no service stations")
 
 type ServiceStation struct {
 	Name       string  `db:"name"`
@@ -99,7 +100,11 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
 		for i := range stations {
 			query = `SELECT facility_type, facility_name FROM facilities WHERE location = $1;`
 			rows, err := db.Query(query, stations[i].Name)
-			defer rows.Close()
+			defer func() {
+				if err := rows.Close(); err != nil {
+					log.Printf("Error closing DB: %v", err)
+				}
+			}()
 			if err != nil {
 				return Motorway{}, err
 			}

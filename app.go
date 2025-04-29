@@ -42,7 +42,7 @@ func HandleNSS(c *gin.Context, db *sql.DB) {
 	}
 
 	motorway, err := gis.GetNearestMotorwayWithStations(db, req.Loc0.Lat, req.Loc0.Lon)
-	if errors.Is(err, gis.NoServiceStationsErr) {
+	if errors.Is(err, gis.ErrNoServiceStations) {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 	} else if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
