@@ -10,4 +10,6 @@ jobs:
     - uses: actions/checkout@v4
     - uses: golangci/golangci-lint-action@v7
     - name: vet
-      run: go vet ./...
+      run: |
+        cd api
+        go vet ./...

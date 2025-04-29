@@ -15,4 +15,6 @@ jobs:
         go-version: '1.24'
 
     - name: Gofmt
-      run: gofmt -s -w .
+      run: |
+        cd api
+        gofmt -s -w api
