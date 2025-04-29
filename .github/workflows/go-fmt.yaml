@@ -17,4 +17,4 @@ jobs:
     - name: Gofmt
       run: |
         cd api
-        gofmt -s -w api
+        gofmt -s -w .
