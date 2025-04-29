@@ -1,4 +1,4 @@
-name: Go-Fmt
+name: Go Format
 
 on: [ pull_request, workflow_dispatch ]
 
