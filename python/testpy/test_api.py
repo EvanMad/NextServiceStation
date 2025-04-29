@@ -9,6 +9,9 @@ from pydantic import BaseModel
 from enum import Enum
 from typing import Optional
 
+HOST_URL_LOCAL = "http://localhost:8080"
+HOST_URL_PROD = "https://api.nextservicestation.co.uk"
+
 class Outcomes(Enum):
     SUCCESS = 1
     FAIL = 2
@@ -20,8 +23,21 @@ class Point(BaseModel):
 class SimpleTestCase(BaseModel):
     loc0 : Point
     loc1 : Point
-    # expected_stations : Optional[list[ServiceStation]]
+    expected_stations : Optional[list[ServiceStation]] = None
     expected_stations_number : int
+
+# This function compares two ServiceStation objects, ignoring None values
+# It's a bit hacky, but it allows me to pass partial service station objects into the test cases
+# and compare them to the full service station objects returned by the API
+def compare_partial_service_stations(ss1: ServiceStation, ss2: ServiceStation) -> bool:
+    for field_name in ServiceStation.model_fields:
+        value1 = getattr(ss1, field_name)
+        value2 = getattr(ss2, field_name)
+        if value1 is not None and value2 is not None and value1 != value2:
+            return False
+        elif (value1 is not None and value2 is None) or (value1 is None and value2 is not None):
+            pass
+    return True
 
 def run_simple_case(api : DefaultApi, case : SimpleTestCase):
     req = NSSRequest(
@@ -30,14 +46,28 @@ def run_simple_case(api : DefaultApi, case : SimpleTestCase):
         demoMode=False
     )
     response = api.post_nss(nss_request=req)
+    
     assert len(response.stations) == case.expected_stations_number
+    
+    # if case.expected_stations:
+    #     for i, station in enumerate(response.stations):
+    #         assert station.name == case.expected_stations[i].name
+    
+    if case.expected_stations:
+        for i, station in enumerate(response.stations):
+            assert compare_partial_service_stations(station, case.expected_stations[i])
 
 def get_api_client() -> DefaultApi:
     configuration = Configuration(
-        host="https://api.nextservicestation.co.uk"
+        host=HOST_URL_LOCAL
     )
     api_client = ApiClient(configuration)
     return DefaultApi(api_client)
+
+def test_health():
+    api = get_api_client()
+    response = api.get_health()
+    assert response.status == "UP"
 
 def test_simple_case_0():
     api = get_api_client()
@@ -100,10 +130,18 @@ def test_M40_north():
     case = SimpleTestCase(
         loc0=Point(lat=51.886520, lon=-1.204916),
         loc1=Point(lat=51.887076, lon=-1.205029),
-        expected_stations_number=2
+        expected_stations_number=2,
+        expected_stations=[
+            ServiceStation(
+                name="Cherwell Valley",
+            ),
+            ServiceStation(
+                name="Warwick",
+            ),
+        ]
     )
     run_simple_case(api, case)  
 
 if __name__ == "__main__":
-    test_simple_case_0()
-    test_simple_case_1()
+    # test_simple_case_0()
+    test_M40_north()

@@ -6,3 +6,7 @@ web/nss-fe/.env.production
 web/nss-fe/.env
 web/nss-fe/.env.local
 web/nss-fe/.env.production
+**/__pycache__
+**/.ruff_cache
+**/.mypy_cache
+**/.venv

@@ -1,0 +1,24 @@
+# NSS Pipelines
+
+The NextServiceStation pipelines are the scripts that collect the data and insert it into the DB.
+
+The pipelines need to be ran sequentially, typically done in this order.
+
+Motorway -> Service Stations -> Fuel -> Facilities
+
+## Motorway
+The Motorway pipelines is the core pipelines that ingests motorway GIS data and uploads it to the database. This is probably the simplest database. At the moment it extracts the data into lat/long coordinates, but this could be adapted into a smarter format in future.
+
+It uses the [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) to collect the data.
+
+## Service Stations
+This pipelines collects data on all the service stations that exist in the UK, as well as their locations (lat/lon). At the moment it collects this data from [Wikipedia](https://en.wikipedia.org/wiki/List_of_motorway_service_areas_in_the_United_Kingdom). 
+
+This pipeline has two phases, the scrape phase and the upload phase. Since this list does not change often, only the upload is typically needded.
+
+Note: This pipeline should be migrated to collect the data from MSO, since it is more complete and more compatible with the facilities data collected.
+
+## Fuel
+
+
+## Facilities
