@@ -1,14 +1,14 @@
 SHELL := /bin/bash
 
-.PHONY: fmt lint clean build test release help
+.PHONY: fmt lint clean build test release help api-test python-api-generate
 
 # Formatting
 fmt:
-	@gofumpt -l -w .
+	@cd api && gofumpt -l -w .
 
 # Linting
 lint:
-	@golangci-lint run
+	@cd api && golangci-lint run
 
 # Cleanup
 clean:
@@ -18,14 +18,14 @@ clean:
 
 # Build
 build:
-	@go build -o bin/nss .
+	@cd api && go build -o ../bin/nss cmd/main.go
 
 run:
-	@go run .
+	@cd api && go run cmd/main.go
 
 # Testing
 test:
-	@go test ./... -cover
+	@cd api && go test ./... -cover
 
 # Versioning
 VERSION := $(shell git describe --tags --always)
@@ -46,8 +46,9 @@ api-test:
 	@echo "Running API tests..."
 	@(cd python/testpy && uv run pytest -v)
 
-make python-api-generate:
+python-api-generate:
 	@echo "Generating Python API client..."
-	@openapi-generator generate -i openapi.yaml -g python -o ./python/python-client
+	@openapi-generator generate -i api/openapi.yaml -g python -o ./python/python-client
+
 # Default target
 .DEFAULT_GOAL := help

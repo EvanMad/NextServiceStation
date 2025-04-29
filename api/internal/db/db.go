@@ -12,7 +12,7 @@ import (
 // Database connection function
 func ConnectDB() (*sql.DB, error) {
 	// Load environment variables from .env file
-	err := godotenv.Load()
+	err := godotenv.Load("../.env")
 	if err != nil {
 		fmt.Println("Error loading .env file:", err)
 		// If .env fails to load, fallback to environment variables.  This is important for deployment.

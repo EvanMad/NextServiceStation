@@ -3,25 +3,24 @@ package main
 import (
 	"log"
 
-	"evan/nss/db"
-	"evan/nss/gis"
+	"evan/nss/internal/db"
+	"evan/nss/internal/handlers"
+
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
 )
-
-type NSSRequest struct {
-	Loc0     gis.Point `json:"loc0" binding:"required"`
-	Loc1     gis.Point `json:"loc1" binding:"required"`
-	DemoMode bool      `json:"demoMode"`
-}
 
 func main() {
 	nssDB, err := db.ConnectDB()
 	if err != nil {
 		log.Fatalf("Failed to connect to DB: %v", err)
 	}
-	defer nssDB.Close()
+	defer func() {
+		if err := nssDB.Close(); err != nil {
+			log.Printf("Error closing DB: %v", err)
+		}
+	}()
 
 	r := gin.Default()
 
@@ -33,9 +32,9 @@ func main() {
 
 	r.Use(cors.New(config))
 
-	r.GET("/health", HandleStatus)
+	r.GET("/health", handlers.HandleStatus)
 	r.POST("/nss", func(c *gin.Context) {
-		HandleNSS(c, nssDB)
+		handlers.HandleNSS(c, nssDB)
 	})
 
 	// Start server

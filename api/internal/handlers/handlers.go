@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"database/sql"
@@ -8,10 +8,16 @@ import (
 	"net/http"
 	"time"
 
-	"evan/nss/gis"
+	"evan/nss/internal/gis"
 
 	"github.com/gin-gonic/gin"
 )
+
+type NSSRequest struct {
+	Loc0     gis.Point `json:"loc0" binding:"required"`
+	Loc1     gis.Point `json:"loc1" binding:"required"`
+	DemoMode bool      `json:"demoMode"`
+}
 
 func HandleStatus(c *gin.Context) {
 	c.JSON(200, gin.H{
@@ -42,7 +48,7 @@ func HandleNSS(c *gin.Context, db *sql.DB) {
 	}
 
 	motorway, err := gis.GetNearestMotorwayWithStations(db, req.Loc0.Lat, req.Loc0.Lon)
-	if errors.Is(err, gis.NoServiceStationsErr) {
+	if errors.Is(err, gis.ErrNoServiceStations) {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 	} else if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})

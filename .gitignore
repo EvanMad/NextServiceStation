@@ -10,3 +10,4 @@ web/nss-fe/.env.production
 **/.ruff_cache
 **/.mypy_cache
 **/.venv
+bin/*
