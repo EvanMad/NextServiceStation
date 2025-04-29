@@ -9,5 +9,10 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - uses: golangci/golangci-lint-action@v7
+      with:
+        working-directory: api
+      
     - name: vet
-      run: go vet ./...
+      run: |
+        cd api
+        go vet ./...

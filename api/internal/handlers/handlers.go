@@ -1,4 +1,4 @@
-package main
+package handlers
 
 import (
 	"database/sql"
@@ -8,10 +8,16 @@ import (
 	"net/http"
 	"time"
 
-	"evan/nss/gis"
+	"evan/nss/internal/gis"
 
 	"github.com/gin-gonic/gin"
 )
+
+type NSSRequest struct {
+	Loc0     gis.Point `json:"loc0" binding:"required"`
+	Loc1     gis.Point `json:"loc1" binding:"required"`
+	DemoMode bool      `json:"demoMode"`
+}
 
 func HandleStatus(c *gin.Context) {
 	c.JSON(200, gin.H{
