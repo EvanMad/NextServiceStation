@@ -74,8 +74,9 @@ insert_query = text("""
     VALUES (:motorway, :way_id, ST_GeomFromText(:geometry, 4326));
 """)
 
-# Insert each row from the DataFrame into the database
+# Replace existing data so re-runs don't duplicate rows (same transaction as the inserts)
 with engine.connect() as conn:
+    conn.execute(text("TRUNCATE motorways RESTART IDENTITY;"))
     for _, row in df.iterrows():
         conn.execute(
             insert_query,

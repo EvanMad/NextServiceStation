@@ -9,24 +9,34 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DBNAME}
+    # Ports are bound to localhost only: nginx and the pipelines run on the host.
+    # Docker bypasses ufw, so a bare "5432:5432" would expose Postgres publicly.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgis_data:/var/lib/postgresql/data
+    healthcheck:
+      # -h localhost: the temporary server used during first-boot init only listens
+      # on the unix socket, so this doesn't pass until Postgres is really up
+      test: ["CMD-SHELL", "pg_isready -h localhost -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   api:
     build: ./api
     container_name: go_api_container
     restart: always
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     env_file: .env
     environment:
       GO_ENV: production
       POSTGRES_HOST: postgis
       POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-disable}
     depends_on:
-      - postgis
+      postgis:
+        condition: service_healthy
     volumes:
       - .:/app
 
@@ -38,7 +48,7 @@ services:
     container_name: frontend
     restart: always
     ports:
-      - "3000:80"
+      - "127.0.0.1:3000:80"
     depends_on:
       - api
 
