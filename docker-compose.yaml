@@ -15,28 +15,32 @@ services:
       - postgis_data:/var/lib/postgresql/data
 
   api:
-    build: .
+    build: ./api
     container_name: go_api_container
     restart: always
     ports:
       - "8080:8080"
+    env_file: .env
     environment:
       GO_ENV: production
+      POSTGRES_HOST: postgis
+      POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:-disable}
     depends_on:
       - postgis
     volumes:
       - .:/app
 
   frontend:
-    build: ./web/nss-fe
+    build:
+      context: ./web/nss-fe
+      args:
+        VITE_API_URL: ${VITE_API_URL:?set VITE_API_URL in .env}
     container_name: frontend
     restart: always
     ports:
       - "3000:80"
     depends_on:
       - api
-#    environment:
-#      REACT_APP_API_URL: http://api:8080
 
 
 volumes:
