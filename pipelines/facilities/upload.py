@@ -41,6 +41,8 @@ def load_and_store_facilities(json_file, conn_params):
         print(f"Error: Invalid JSON format in '{json_file}'.")
         return
 
+    conn = None
+    cursor = None
     try:
         conn = psycopg2.connect(**conn_params)
         cursor = conn.cursor()
@@ -84,7 +86,9 @@ def load_and_store_facilities(json_file, conn_params):
 
     except psycopg2.Error as e:
         print(f"Error: Database operation failed: {e}")
-        conn.rollback()
+        if conn:
+            conn.rollback()
+        raise
     finally:
         if cursor:
             cursor.close()

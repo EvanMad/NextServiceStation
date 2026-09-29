@@ -1,5 +1,6 @@
 import overpy  # type: ignore
 import pandas as pd
+import requests
 from shapely.geometry import Point
 from sqlalchemy import create_engine, text
 import os
@@ -20,7 +21,18 @@ out body;
 >;
 out skel qt;
 """
-result = api.query(query)
+# Overpass rejects the default Python-urllib user agent with a 406, which is what
+# overpy's api.query() sends, so fetch with an identifying user agent and parse with overpy
+response = requests.post(
+    api.url,
+    data={"data": query},
+    headers={
+        "User-Agent": "NextServiceStation/1.0 (+https://nextservicestation.co.uk)"
+    },
+    timeout=300,
+)
+response.raise_for_status()
+result = api.parse_json(response.content)
 
 # Extract data grouped by motorway ref
 data = []
