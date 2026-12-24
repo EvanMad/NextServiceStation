@@ -104,7 +104,7 @@ export default function App() {
           headline: "Finding out what's ahead.",
           detail: demoMode
             ? "Heading south on the M1, just past Woolley Edge."
-            : "If your browser asks, allow it to use your location.",
+            : "If your browser asks, allow it to use your location. It takes a few seconds on the move to see which way you're heading.",
         }
       : stations
         ? {
