@@ -7,7 +7,4 @@ export default defineConfig({
     // Directly reference the environment variable from process.env
     "process.env.VITE_API_HOST": JSON.stringify(process.env.VITE_API_HOST),
   },
-  optimizeDeps: {
-    exclude: ["lucide-react"],
-  },
 });

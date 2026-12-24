@@ -1,366 +1,234 @@
-import { useState } from "react";
-import { LocationPrompt } from "./components/LocationPrompt";
-import { ServiceStationCard } from "./components/ServiceStationCard";
-import { StationDetails } from "./components/StationDetails";
-import { Modal } from "./components/Modal";
-import { ServiceStation } from "./types/types";
+import { useLayoutEffect, useRef, useState } from "react";
+import { fetchStations, Station } from "./api";
+import { Bay, Road } from "./components/Road";
+import { StationEntry } from "./components/StationEntry";
 import { Location } from "./types/location";
-import { Navigation2, Circle, RefreshCcw, PlayCircle } from "lucide-react";
 import { getLocationPair } from "./utils/location";
+import { answer, availableWants, matchStations, Want } from "./utils/wants";
 
-interface StationFromAPI {
-  Name: string;
-  Geom: {
-    Lat: number;
-    Lon: number;
-  };
-  WKT: string;
-  Motorway: string;
-  Distance: number;
-  Price1: number;
-  Price2: number;
-  facilities: {
-    facility_type: string;
-    facility_name: string;
-  }[];
-}
+// The API swaps in these same coordinates for demo mode: M1 southbound, just
+// past Woolley Edge.
+const DEMO_LOCATIONS: [Location, Location] = [
+  { latitude: 53.616683, longitude: -1.551628 },
+  { latitude: 53.616568, longitude: -1.551672 },
+];
+
+const GAP_PX_PER_MILE = 4;
+
+const primaryButton =
+  "rounded-full bg-ink px-6 py-3 text-lg font-semibold text-verge transition-opacity hover:opacity-85 disabled:opacity-60";
+const textButton =
+  "font-semibold underline decoration-2 underline-offset-4 hover:decoration-amber disabled:opacity-60";
 
 export default function App() {
-  const [showLocationPrompt, setShowLocationPrompt] = useState(true);
-  const [selectedStation, setSelectedStation] = useState<ServiceStation | null>(
-    null,
-  );
-  const [locations, setLocations] = useState<[Location, Location] | null>(null);
+  const [stations, setStations] = useState<Station[] | null>(null);
+  const [demoMode, setDemoMode] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [nextStation, setNextStation] = useState<ServiceStation[] | null>(null);
-  const [demoMode, setDemoMode] = useState(false);
+  const [want, setWant] = useState<Want>(null);
 
-  // Journey progress calculation
-  const currentDistance = 10;
-  const totalJourneyDistance = 100;
-  const currentPosition = (currentDistance / totalJourneyDistance) * 100;
+  const page = useRef<HTMLDivElement>(null);
+  const [road, setRoad] = useState({ bays: [] as Bay[], carY: 0, wide: false });
 
-  const handleLocationGranted = async (firstLocation: Location) => {
-    try {
-      setLoading(true);
-      setError(null);
-      setDemoMode(false);
-
-      // Get the second location after 500ms
-      const [_, secondLocation] = await getLocationPair(500);
-      const locationPair: [Location, Location] = [
-        firstLocation,
-        secondLocation,
-      ];
-
-      setLocations(locationPair);
-      setShowLocationPrompt(false);
-      await handleFindNextStation(locationPair, false);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to get location pair",
-      );
-      setShowLocationPrompt(true);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDemoMode = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      setDemoMode(true);
-      
-      // Create dummy locations for the demo mode
-      const dummyLocation1: Location = {
-        latitude: 0,
-        longitude: 0,
+  // Slip roads line up with whatever is marked data-bay, at any screen size.
+  useLayoutEffect(() => {
+    const root = page.current!;
+    const measure = () => {
+      const { top } = root.getBoundingClientRect();
+      const bounds = (element: Element): Bay => {
+        const box = element.getBoundingClientRect();
+        return { top: box.top - top, bottom: box.bottom - top };
       };
-      const dummyLocation2: Location = {
-        latitude: 0,
-        longitude: 0,
-      };
-      
-      const locationPair: [Location, Location] = [
-        dummyLocation1,
-        dummyLocation2,
-      ];
-      
-      setLocations(locationPair);
-      setShowLocationPrompt(false);
-      await handleFindNextStation(locationPair, true);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to start demo mode",
-      );
-      setShowLocationPrompt(true);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleFindNextStation = async (locations: [Location, Location], isDemoMode: boolean = demoMode) => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const [firstLocation, secondLocation] = locations;
-      const API_URL = import.meta.env.VITE_API_URL;
-
-      const requestBody = {
-        loc0: {
-          lon: firstLocation.longitude,
-          lat: firstLocation.latitude,
-        },
-        loc1: {
-          lon: secondLocation.longitude,
-          lat: secondLocation.latitude,
-        },
-        demoMode: isDemoMode
-      };
-
-      const response = await fetch(`${API_URL}/nss`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody),
+      setRoad({
+        bays: [...root.querySelectorAll("[data-bay]")].map(bounds),
+        carY: bounds(root.querySelector("[data-car]")!).top + 20,
+        wide: window.matchMedia("(min-width: 900px)").matches,
       });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    root
+      .querySelectorAll("[data-bay], [data-car]")
+      .forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [stations, error]);
 
-      if (!response.ok) {
-        if (response.status === 404) {
-          setNextStation([]);
-          return;
-        }
-        const errorData = await response.json();
-        throw new Error(
-            errorData?.message ||
-            response.statusText ||
-            "Failed to fetch next service station",
-        );
-      }
-
-      const data: { stations: StationFromAPI[] } = await response.json();
-      const mappedStations: ServiceStation[] = data.stations.map(
-        (apiStation) => ({
-          id: apiStation.WKT,
-          name: apiStation.Name,
-          latitude: apiStation.Geom.Lat,
-          longitude: apiStation.Geom.Lon,
-          motorway: apiStation.Motorway,
-          distance: apiStation.Distance,
-          price_1: apiStation.Price1,
-          price_2: apiStation.Price2,
-          facilities: apiStation.facilities,
-        }),
+  const findServices = async (demo: boolean) => {
+    setLoading(true);
+    setError(null);
+    setDemoMode(demo);
+    try {
+      const locations = demo ? DEMO_LOCATIONS : await getLocationPair();
+      const found = await fetchStations(locations, demo);
+      setStations(found);
+      // Keep the choice on refresh, unless we've driven past the last one.
+      setWant((current) =>
+        current && availableWants(found).includes(current) ? current : null,
       );
-
-      setNextStation(mappedStations);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "An unknown error occurred",
-      );
+      setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleRefresh = async () => {
-    if (locations) {
-      await handleFindNextStation(locations);
-    }
-  };
-
-  const handleReset = () => {
-    setShowLocationPrompt(true);
-    setDemoMode(false);
-    setLocations(null);
-    setNextStation(null);
+  const startOver = () => {
+    setStations(null);
+    setWant(null);
     setError(null);
   };
 
+  const found = stations && stations.length > 0 ? stations : null;
+  const matches = found ? matchStations(found, want) : [];
+  const { headline, detail } = found
+    ? answer(found, want, matches[0])
+    : stations
+      ? {
+          headline: "No services ahead that we can see.",
+          detail:
+            "This works while you're moving along a motorway, so we can tell which way you're heading. Try again once you're on your way.",
+        }
+      : {
+          headline: "What's at the next services? And the one after that?",
+          detail:
+            "The big sign only tells you about one. Share your location and see what's at the next five.",
+        };
+
   return (
-    <div className="bg-gradient-to-b from-gray-50 to-gray-100 flex flex-col h-[100dvh] overflow-hidden">
-      <LocationPrompt
-        isOpen={showLocationPrompt}
-        onLocationGranted={handleLocationGranted}
-        onDemoMode={handleDemoMode}
-      />
+    <div
+      ref={page}
+      className="relative min-h-dvh overflow-x-clip font-sans text-base wide:text-lg"
+    >
+      <div className="absolute inset-y-0 -left-[46px] wide:left-[calc(50%-135px)]">
+        <Road
+          bays={road.bays}
+          carY={road.carY}
+          routeTo={found && !loading ? matches[0] : null}
+          routeKey={`${want}-${matches[0]}`}
+          driving={loading}
+          scale={road.wide ? 1.4 : 1}
+        />
+      </div>
 
-      {!showLocationPrompt && (
-        <div className="container max-w-2xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 pb-0 flex flex-col flex-grow overflow-hidden">
-          <div className="flex items-center justify-between mb-4 bg-white p-3 sm:p-4 rounded-2xl shadow-sm border border-gray-100 flex-shrink-0">
-            <div className="flex items-center gap-2 sm:gap-3">
-              <div className="p-2 sm:p-2.5 rounded-full bg-primary/10 shadow-inner">
-                <Navigation2 className="w-5 h-5 sm:w-6 sm:h-6 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-lg sm:text-2xl font-bold text-gray-800 truncate">
-                  NextServiceStation.co.uk
-                </h1>
-                {demoMode && (
-                  <div className="flex items-center gap-1 text-xs text-gray-500">
-                    <PlayCircle className="w-3 h-3" />
-                    <span>Demo Mode</span>
-                  </div>
-                )}
-              </div>
-            </div>
+      <div className="relative mx-auto min-h-dvh max-w-6xl pl-[128px] pr-5 wide:grid wide:grid-cols-[1fr_270px_1fr] wide:px-10">
+        <header className="pt-6 wide:sticky wide:top-0 wide:-ml-2 wide:h-dvh wide:overflow-y-auto wide:pb-6 wide:pl-2 wide:pr-14 wide:pt-10">
+          <p className="font-bold">NextServiceStation</p>
+          {found && (
+            <p>
+              {demoMode ? "Demo on the " : "On the "}
+              {found[0].motorway}
+            </p>
+          )}
 
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleReset}
-                disabled={loading}
-                className="p-2 sm:p-2.5 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow transition-all duration-200"
-                title="Change Location"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 3h18v18H3zM15 9l-6 6m0-6l6 6"/>
-                </svg>
-              </button>
-              <button
-                onClick={handleRefresh}
-                disabled={loading}
-                className="p-2 sm:p-2.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow transition-all duration-200"
-                title="Refresh Data"
-              >
-                <RefreshCcw
-                  className={`w-4 h-4 sm:w-5 sm:h-5 ${loading ? "animate-spin" : ""}`}
-                />
-              </button>
-            </div>
+          <div data-car className="mt-10 wide:mt-[10vh]" aria-live="polite">
+            <h1 className="text-balance text-[2rem] font-extrabold leading-[1.08] tracking-tight wide:text-[3.25rem]">
+              {headline}
+            </h1>
+            {detail && <p className="mt-4 max-w-[42ch]">{detail}</p>}
           </div>
 
-          {loading && (
-            <div className="text-center py-16 bg-white rounded-2xl shadow-sm border border-gray-100 flex-grow">
-              <div className="animate-spin rounded-full h-10 w-10 border-2 border-gray-200 border-t-primary mx-auto" />
-              <p className="mt-6 text-gray-600 font-medium">
-                Finding service stations nearby...
-              </p>
+          {found && (
+            <div
+              role="group"
+              aria-label="What are you stopping for?"
+              className="mt-6 flex flex-wrap gap-2"
+            >
+              {[null, ...availableWants(found)].map((option) => (
+                <button
+                  key={option}
+                  aria-pressed={want === option}
+                  onClick={() => setWant(option)}
+                  className="rounded-full px-3.5 py-1.5 text-base font-medium ring-2 ring-inset ring-faint transition-colors hover:ring-ink aria-pressed:bg-amber aria-pressed:text-on-amber aria-pressed:ring-amber"
+                >
+                  {option ?? "Anything"}
+                </button>
+              ))}
+            </div>
+          )}
+          {found && (
+            <div className="mt-6 flex gap-6">
+              <button
+                className={textButton}
+                disabled={loading}
+                onClick={() => findServices(demoMode)}
+              >
+                {loading ? "Updating" : "Update"}
+              </button>
+              <button className={textButton} onClick={startOver}>
+                Start over
+              </button>
+            </div>
+          )}
+        </header>
+
+        <main className="flex flex-col pb-8 wide:col-start-3 wide:min-h-dvh wide:pt-[calc(10vh+6rem)]">
+          {found ? (
+            <ol>
+              {found.map((station, index) => {
+                const before = found[index - 1];
+                const gap = before ? station.miles - before.miles : 0;
+                return (
+                  <li
+                    key={station.name}
+                    data-bay
+                    style={{
+                      marginTop: `calc(var(--min-gap) + ${gap * GAP_PX_PER_MILE}px)`,
+                    }}
+                  >
+                    <StationEntry
+                      station={station}
+                      want={want}
+                      matches={matches.includes(index)}
+                    />
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <div
+              data-bay
+              className="mt-24 flex flex-col items-start gap-5 py-3 wide:mt-[20vh]"
+            >
+              <button
+                className={primaryButton}
+                disabled={loading}
+                onClick={() => findServices(false)}
+              >
+                {loading ? "Finding services" : "Use my location"}
+              </button>
+              <button
+                className={textButton}
+                disabled={loading}
+                onClick={() => findServices(true)}
+              >
+                Try a demo on the M1
+              </button>
             </div>
           )}
 
           {error && (
-            <div className="bg-destructive/10 text-destructive px-5 py-4 rounded-xl border border-destructive/20 shadow-sm mb-4 flex-shrink-0">
-              <div className="font-medium">An error occurred</div>
-              <div className="text-sm mt-1">{error}</div>
-            </div>
+            <p role="alert" className="mt-6 max-w-[40ch] font-semibold">
+              {error}
+            </p>
           )}
 
-          {!loading && locations && (
-            <div className="relative flex-grow overflow-hidden">
-              <div className="absolute left-0 top-0 bottom-0 w-8 sm:w-12 flex flex-col items-center">
-                <div className="absolute top-0 bottom-0 w-0.5 left-1/2 -translate-x-1/2 overflow-hidden">
-                  <div
-                    className="absolute inset-0 bg-gradient-to-b from-transparent via-gray-300 to-transparent"
-                    style={{
-                      background:
-                        "linear-gradient(to bottom, transparent 0%, rgba(209, 213, 219, 1) 10%, rgba(209, 213, 219, 1) 95%, transparent 100%)",
-                    }}
-                  />
-                  <div
-                    className="absolute left-0 right-0 bg-gradient-to-b from-transparent via-primary to-transparent"
-                    style={{
-                      top: "0%",
-                      bottom: `${100 - currentPosition}%`,
-                      transition: "all 0.3s ease",
-                      background:
-                        "linear-gradient(to bottom, transparent 0%, var(--primary) 5%, var(--primary) 90%, transparent 100%)",
-                    }}
-                  />
-                </div>
-
-                <div className="absolute top-0 left-0 right-0 h-full">
-                  <div
-                    className="absolute w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center z-10"
-                    style={{
-                      top: `${currentPosition}%`,
-                      left: "50%",
-                      transform: "translate(-50%, -50%)",
-                    }}
-                  >
-                    <div className="w-5 h-5 sm:w-6 sm:h-6 bg-white border-2 border-primary rounded-full flex items-center justify-center shadow-md">
-                      <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-primary rounded-full"></div>
-                    </div>
-                  </div>
-
-                  {nextStation?.map((station, index) => (
-                    <div
-                      key={station.name}
-                      className="absolute w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center z-10"
-                      style={{
-                        top: `${(index + 1) * (100 / (nextStation.length + 1))}%`,
-                        left: "50%",
-                        transform: "translate(-50%, -50%)",
-                      }}
-                    >
-                      <Circle
-                        className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 fill-white"
-                        strokeWidth={2}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="relative pl-10 sm:pl-16 space-y-2 sm:space-y-3 h-full overflow-y-auto pb-2 sm:pb-4">
-                {nextStation && nextStation.length > 0 ? (
-                  nextStation.map((station, index) => (
-                    <div
-                      key={station.name}
-                      className="relative animate-slide-up"
-                      style={{ animationDelay: `${index * 0.1}s` }}
-                    >
-                      <ServiceStationCard
-                        station={station}
-                        isSelected={selectedStation?.name === station.name}
-                        onClick={() => setSelectedStation(station)}
-                      />
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-center py-6 sm:py-8 bg-white rounded-xl shadow-sm border border-gray-100">
-                    <div className="text-gray-500 font-medium">
-                      No service stations available
-                    </div>
-                    <p className="text-gray-400 text-sm mt-2">
-                      Try changing your {demoMode ? "options" : "location"} or refreshing
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          <Modal
-            isOpen={!!selectedStation}
-            onClose={() => setSelectedStation(null)}
-          >
-            {selectedStation && (
-              <StationDetails
-                station={selectedStation}
-                onClose={() => setSelectedStation(null)}
-              />
-            )}
-          </Modal>
-        </div>
-      )}
-
-      <footer className="bg-gradient-to-r from-gray-800 to-gray-900 text-white text-center py-2 sm:py-3 mt-auto flex-shrink-0">
-        <p className="text-xs">
-          Made by{" "}
-          <a
-            href="https://evanmadurai.co.uk"
-            className="text-blue-300 hover:text-blue-200 font-medium"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Evan Madurai
-          </a>
-        </p>
-      </footer>
+          <footer className="mt-auto pt-32 text-sm leading-relaxed text-soft">
+            <p>Driving? Hand this to a passenger.</p>
+            <p>
+              Made by{" "}
+              <a className="underline" href="https://evanmadurai.co.uk">
+                Evan Madurai
+              </a>{" "}
+              with data from{" "}
+              <a className="underline" href="https://motorwayservices.uk/">
+                Motorway Services Online
+              </a>
+              .
+            </p>
+          </footer>
+        </main>
+      </div>
     </div>
   );
 }
