@@ -31,6 +31,8 @@ func HandleNSS(c *gin.Context, db *sql.DB) {
 
 	var req NSSRequest
 
+	// Two locations fit in far less than this
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 4<<10)
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "loc0 and loc1 are required, each with a lat and lon"})
 		return
@@ -39,8 +41,6 @@ func HandleNSS(c *gin.Context, db *sql.DB) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "lat must be between -90 and 90, and lon between -180 and 180"})
 		return
 	}
-
-	log.Printf("Received NSS request: %+v %+v", *req.Loc0, *req.Loc1)
 
 	// Use demo coordinates if demo mode is enabled
 	if req.DemoMode {
