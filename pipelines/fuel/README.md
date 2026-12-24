@@ -6,14 +6,19 @@ At the moment the only data source is from the CMA's voluntary open data scheme.
 The process works by
 1. Pull data from all published sources from the CMA's voluntary open data scheme, combine into one JSON object.
 2. Pull service stations from the database.
-3. Match each service station with it's nearest fuel pump.
+3. Match each service station with the fuel pump at it. If the nearest is over 0.6km away, it's a different garage, so the service station gets no price.
 4. Push the price data to the db.
+
+Feeds that are down, or haven't been updated in 90 days, are skipped. The old prices stay in place until the new ones are ready.
+
 NOTE: some service stations do **not** have fuel price data. These are kept in the service_stations_nodata list. These are hard coded to be excluded and should be reviewed as more stations are added to the CMA's voluntary open data scheme.
 
 ## How to run
 This requires the db running locally. In production, it needs to be ran on the server.
 
 `uv run fuel.py`
+
+Run the tests with `uv run pytest`.
 
 # location-viewer
 After pulling the nearest fuel pump to each service station, there are some that are very far apart. This indicates it is one of the service stations without appropriate data. However occasionally a service station will have a pump nearby that is not at the service station, but is in a town nearby. This means a simple distance check between the pump and the station is not enough to determine if a given station has data. In order to confirm which service stations have no data, location-viewer was made.

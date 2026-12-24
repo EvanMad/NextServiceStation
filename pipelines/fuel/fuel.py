@@ -1,10 +1,11 @@
 import requests
-import json
 import psycopg2
+import json
+from datetime import datetime, timedelta
 from geopy import distance
 import os
 from dotenv import load_dotenv
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from typing import Optional
 
 # Load environment variables
@@ -56,6 +57,14 @@ service_stations_nodata = [
     "Woodall",
 ]
 
+# Any further and it's a different garage, which happens when the feed with the right one is down.
+# The furthest real match is Birchanger Green at 0.57km. The nearest wrong one is an Asda on the A5,
+# 0.61km from Norton Canes.
+MAX_DISTANCE_KM = 0.6
+
+# Some retailers stopped updating their feed but left it online
+MAX_FEED_AGE = timedelta(days=90)
+
 headers = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
@@ -105,35 +114,56 @@ def connect_db():
         raise
 
 
-def scrape() -> list[Pump]:
-    combined_data = []
-    for retailer, url in retailers.items():
-        try:
-            response = requests.get(url, headers=headers)
-            response.raise_for_status()
-            data = response.json()
-            # print(f"Data from {retailer}: {data}")
+def is_stale(last_updated: Optional[str], now: datetime) -> bool:
+    try:
+        updated = datetime.strptime(last_updated, "%d/%m/%Y %H:%M:%S")
+    except (TypeError, ValueError):
+        return False  # no date we can read, so give it the benefit of the doubt
+    return now - updated > MAX_FEED_AGE
 
-            stations = data["stations"]
-            for station in stations:
-                pump_data = Pump(
-                    site_id=station.get("site_id"),
-                    price_1=station.get("prices").get("E10"),
-                    price_2=station.get("prices").get("B7"),
+
+def parse_pumps(data: dict) -> list[Pump]:
+    pumps = []
+    for station in data["stations"]:
+        try:
+            pumps.append(
+                Pump(
+                    site_id=station["site_id"],
+                    price_1=station["prices"].get("E10"),
+                    price_2=station["prices"].get("B7"),
                     location=Point(
-                        lat=station.get("location").get("latitude"),
-                        lon=station.get("location").get("longitude"),
+                        lat=station["location"]["latitude"],
+                        lon=station["location"]["longitude"],
                     ),
                     brand=station.get("brand"),
                 )
-                combined_data.append(pump_data)
+            )
+        except (KeyError, TypeError, AttributeError, ValidationError) as e:
+            print(f"Skipping a station we can't read: {type(e).__name__}")
+    return pumps
 
-            print(f"Data from {retailer} added successfully.")
+
+def scrape() -> list[Pump]:
+    combined_data = []
+    for retailer, url in retailers.items():
+        # One broken feed shouldn't cost us the others
+        try:
+            response = requests.get(url, headers=headers, timeout=30)
+            response.raise_for_status()
+            data = response.json()
+
+            if is_stale(data.get("last_updated"), datetime.now()):
+                print(f"Skipping {retailer}: last updated {data['last_updated']}")
+                continue
+
+            pumps = parse_pumps(data)
+            combined_data.extend(pumps)
+            print(f"Data from {retailer} added successfully: {len(pumps)} stations.")
 
         except requests.RequestException as e:
             print(f"Error fetching data from {retailer}: {e}")
-        except json.JSONDecodeError as e:
-            print(f"Error decoding JSON from {retailer}: {e}")
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
+            print(f"Error reading data from {retailer}: {type(e).__name__}: {e}")
 
     return combined_data
 
@@ -166,24 +196,25 @@ def TextToPoint(text: str) -> Point:
         raise ValueError("Invalid POINT format.  Expected POINT(lat lon).")
 
 
-def find_lowest_distance(combined_data: list[Pump], pt: Point) -> (Pump, float):
-    shortest: float = 9999999.9
-    closest_pump: Pump = None
+def find_pump(
+    combined_data: list[Pump], pt: Point
+) -> tuple[Optional[Pump], Optional[float]]:
+    """The pump at this location, or None if the nearest is too far away to be there."""
+    shortest: float = MAX_DISTANCE_KM
+    closest_pump: Optional[Pump] = None
     for pump in combined_data:
         if pump.location.lat == 0.0 or pump.location.lon == 0.0:
             continue
 
-        dist: float = calculate_distance(pump.location, pt)
-        if dist < shortest:
+        dist = calculate_distance(pump.location, pt)
+        if dist is not None and dist <= shortest:
             shortest = dist
             closest_pump = pump
 
-    return closest_pump, shortest
+    return closest_pump, shortest if closest_pump else None
 
 
-def create_table() -> None:
-    conn = connect_db()
-    cursor = conn.cursor()
+def create_table(cursor) -> None:
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS fuel_prices (
             service_station_name TEXT,
@@ -195,54 +226,21 @@ def create_table() -> None:
             FOREIGN KEY (service_station_name) REFERENCES service_stations(name)
         )
     """)
-    conn.commit()
-    print("table created")
 
 
-def drop_table() -> None:
-    conn = connect_db()
-    cursor = conn.cursor()
-    cursor.execute("DROP TABLE IF EXISTS fuel_prices")
-    conn.commit()
-    print("table dropped")
-
-
-if __name__ == "__main__":
-    conn = connect_db()
-    cursor = conn.cursor()
-    drop_table()
-    create_table()
-
-    pumps = scrape()
-    serializable_data = [pump.model_dump() for pump in pumps]
-    with open("fuel_prices.json", "w") as f:
-        json.dump(serializable_data, f, indent=4)
-
-    cursor.execute("SELECT name, ST_AsText(geom), motorway FROM service_stations")
-    stations = cursor.fetchall()
-    for station in stations:
-        station_name = station[0]
-        if station_name in service_stations_nodata:
-            cursor.execute(
-                """
-                INSERT INTO fuel_prices (service_station_name, site_id, price_1, price_2, brand, distance)
-                VALUES (%s, %s, %s, %s, %s, %s)
-            """,
-                (station_name, "", 0.0, 0.0, "", 0.0),
-            )
-        else:
-            station_location = TextToPoint(station[1])
-
-            fuel_station, dist = find_lowest_distance(pumps, station_location)
-            print(
-                "{0},{1}, {2},{3}, {4}".format(
-                    fuel_station.location.lat,
-                    fuel_station.location.lon,
-                    station_location.lat,
-                    station_location.lon,
-                    station_name,
+def save_prices(conn, pumps: list[Pump]) -> None:
+    """Swaps in the new prices all at once, so the API never sees a missing or half-full table."""
+    with conn, conn.cursor() as cursor:
+        create_table(cursor)
+        cursor.execute("DELETE FROM fuel_prices")
+        cursor.execute("SELECT name, ST_AsText(geom) FROM service_stations")
+        for name, geom in cursor.fetchall():
+            pump, dist = None, None
+            if name not in service_stations_nodata:
+                pump, dist = find_pump(pumps, TextToPoint(geom))
+                print(
+                    f"{name}: {f'{pump.brand}, {dist:.2f}km' if pump else 'no pump found'}"
                 )
-            )
 
             cursor.execute(
                 """
@@ -250,16 +248,27 @@ if __name__ == "__main__":
                 VALUES (%s, %s, %s, %s, %s, %s)
             """,
                 (
-                    station_name,
-                    fuel_station.site_id,
-                    fuel_station.price_1,
-                    fuel_station.price_2,
-                    fuel_station.brand,
-                    dist,
+                    name,
+                    pump.site_id if pump else "",
+                    (pump.price_1 if pump else None) or 0.0,
+                    (pump.price_2 if pump else None) or 0.0,
+                    pump.brand if pump else "",
+                    dist or 0.0,
                 ),
             )
 
-    conn.commit()
-    if conn:
-        cursor.close()
+
+if __name__ == "__main__":
+    # Fetch everything before touching the database
+    pumps = scrape()
+    if not pumps:
+        raise SystemExit("No fuel prices found, so keeping the ones we have.")
+
+    with open("fuel_prices.json", "w") as f:
+        json.dump([pump.model_dump() for pump in pumps], f, indent=4)
+
+    conn = connect_db()
+    try:
+        save_prices(conn, pumps)
+    finally:
         conn.close()
