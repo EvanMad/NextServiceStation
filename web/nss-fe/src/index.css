@@ -56,15 +56,23 @@ html {
   display: var(--studs);
 }
 
-/* While we look for services, the road moves under the car. */
-@keyframes drive {
-  to {
-    stroke-dashoffset: 36;
-  }
+/* useDrive sets these variables on the page as it moves. */
+.lane {
+  stroke-dashoffset: var(--road, 0);
 }
 
-.driving .lane {
-  animation: drive 0.45s linear infinite;
+.car {
+  transform: translateY(var(--car, 0px));
+}
+
+.scenery {
+  transform: translateY(var(--scenery, 0px));
+  opacity: var(--fade, 1);
+}
+
+.slip {
+  transform: translateY(var(--scenery, 0px));
+  opacity: var(--fade-road, 1);
 }
 
 /* The route line sets off from the car. pathLength is normalised to 1. */
@@ -80,7 +88,6 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .driving .lane,
   .route {
     animation: none;
   }

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { fetchStations, Station } from "./api";
 import { Bay, Road } from "./components/Road";
 import { StationEntry } from "./components/StationEntry";
+import { MIN_DRIVE, prefersStillness, useDrive } from "./hooks/useDrive";
 import { Location } from "./types/location";
 import { getLocationPair } from "./utils/location";
 import { answer, availableWants, matchStations, Want } from "./utils/wants";
@@ -34,14 +35,18 @@ export default function App() {
   useLayoutEffect(() => {
     const root = page.current!;
     const measure = () => {
-      const { top } = root.getBoundingClientRect();
+      // Measured against <main>, as useDrive may be moving the two together.
+      const main = root.querySelector("main")!;
+      const shift = main.offsetTop - main.getBoundingClientRect().top;
       const bounds = (element: Element): Bay => {
         const box = element.getBoundingClientRect();
-        return { top: box.top - top, bottom: box.bottom - top };
+        return { top: box.top + shift, bottom: box.bottom + shift };
       };
       setRoad({
         bays: [...root.querySelectorAll("[data-bay]")].map(bounds),
-        carY: bounds(root.querySelector("[data-car]")!).top + 20,
+        // offsetTop ignores scrolling, so the car stays put on the road while
+        // the headline it lines up with sticks to the screen.
+        carY: root.querySelector<HTMLElement>("[data-car]")!.offsetTop + 20,
         wide: window.matchMedia("(min-width: 900px)").matches,
       });
     };
@@ -52,15 +57,21 @@ export default function App() {
       .querySelectorAll("[data-bay], [data-car]")
       .forEach((element) => observer.observe(element));
     return () => observer.disconnect();
-  }, [stations, error]);
+  }, [stations, error, loading]);
 
   const findServices = async (demo: boolean) => {
     setLoading(true);
     setError(null);
     setDemoMode(demo);
     try {
-      const locations = demo ? DEMO_LOCATIONS : await getLocationPair();
-      const found = await fetchStations(locations, demo);
+      const search = async () =>
+        fetchStations(demo ? DEMO_LOCATIONS : await getLocationPair(), demo);
+      const searching = search();
+      const drive = new Promise((resolve) =>
+        setTimeout(resolve, prefersStillness() ? 0 : MIN_DRIVE),
+      );
+      await Promise.allSettled([searching, drive]);
+      const found = await searching;
       setStations(found);
       // Keep the choice on refresh, unless we've driven past the last one.
       setWant((current) =>
@@ -81,32 +92,43 @@ export default function App() {
 
   const found = stations && stations.length > 0 ? stations : null;
   const matches = found ? matchStations(found, want) : [];
+  const stopped = useDrive(
+    page,
+    loading ? "driving" : found ? "parked" : "home",
+    road.carY,
+  );
   const { headline, detail } = found
     ? answer(found, want, matches[0])
-    : stations
+    : loading
       ? {
-          headline: "No services ahead that we can see.",
-          detail:
-            "This works while you're moving along a motorway, so we can tell which way you're heading. Try again once you're on your way.",
+          headline: "Finding out what's ahead.",
+          detail: demoMode
+            ? "Heading south on the M1, just past Woolley Edge."
+            : "If your browser asks, allow it to use your location.",
         }
-      : {
-          headline: "What's at the next services? And the one after that?",
-          detail:
-            "The big sign only tells you about one. Share your location and see what's at the next five.",
-        };
+      : stations
+        ? {
+            headline: "No services ahead that we can see.",
+            detail:
+              "This works while you're moving along a motorway, so we can tell which way you're heading. Try again once you're on your way.",
+          }
+        : {
+            headline: "What's at the next services? And the one after that?",
+            detail:
+              "The big sign only tells you about one. Share your location and see what's at the next five.",
+          };
 
   return (
     <div
       ref={page}
-      className="relative min-h-dvh overflow-x-clip font-sans text-base wide:text-lg"
+      className="relative min-h-dvh overflow-clip font-sans text-base wide:text-lg"
     >
       <div className="absolute inset-y-0 -left-[46px] wide:left-[calc(50%-135px)]">
         <Road
           bays={road.bays}
           carY={road.carY}
-          routeTo={found && !loading ? matches[0] : null}
+          routeTo={found && stopped ? matches[0] : null}
           routeKey={`${want}-${matches[0]}`}
-          driving={loading}
           scale={road.wide ? 1.4 : 1}
         />
       </div>
@@ -162,7 +184,7 @@ export default function App() {
           )}
         </header>
 
-        <main className="flex flex-col pb-8 wide:col-start-3 wide:min-h-dvh wide:pt-[calc(10vh+6rem)]">
+        <main className="scenery flex flex-col pb-8 wide:col-start-3 wide:min-h-dvh wide:pt-[calc(10vh+6rem)]">
           {found ? (
             <ol>
               {found.map((station, index) => {

@@ -15,7 +15,6 @@ interface RoadProps {
   routeTo: number | null;
   /** Restarts the route animation when it changes. */
   routeKey: string;
-  driving: boolean;
   scale: number;
 }
 
@@ -56,14 +55,7 @@ const Studs = ({ x, color }: { x: number; color: string }) => (
   />
 );
 
-export const Road = ({
-  bays,
-  carY,
-  routeTo,
-  routeKey,
-  driving,
-  scale,
-}: RoadProps) => {
+export const Road = ({ bays, carY, routeTo, routeKey, scale }: RoadProps) => {
   const x = (value: number) => value * scale;
   const ramp = RAMP * scale;
 
@@ -95,7 +87,7 @@ export const Road = ({
       aria-hidden="true"
       width={x(BAY + 10)}
       height="100%"
-      className={`block overflow-visible ${driving ? "driving" : ""}`}
+      className="block overflow-visible"
     >
       {bays.map((bay) => (
         <path
@@ -104,6 +96,7 @@ export const Road = ({
           fill="none"
           stroke="var(--tarmac)"
           strokeWidth={x(18)}
+          className="slip"
         />
       ))}
 
@@ -136,7 +129,7 @@ export const Road = ({
           strokeWidth={3}
           strokeLinecap="round"
           strokeDasharray="0.01 17.99"
-          className="studs"
+          className="slip studs"
         />
       ))}
 
@@ -159,10 +152,12 @@ export const Road = ({
         </g>
       )}
 
-      <g transform={`translate(${x(LEFT_LANE)} ${carY}) scale(${scale})`}>
-        <rect x="-6" y="-11" width="12" height="22" rx="4" fill="#fff" />
-        <rect x="-4.5" y="1" width="9" height="5" rx="1.5" fill="#14301f" />
-        <rect x="-4" y="-8.5" width="8" height="3" rx="1" fill="#14301f" />
+      <g className="car">
+        <g transform={`translate(${x(LEFT_LANE)} ${carY}) scale(${scale})`}>
+          <rect x="-6" y="-11" width="12" height="22" rx="4" fill="#fff" />
+          <rect x="-4.5" y="1" width="9" height="5" rx="1.5" fill="#14301f" />
+          <rect x="-4" y="-8.5" width="8" height="3" rx="1" fill="#14301f" />
+        </g>
       </g>
     </svg>
   );
