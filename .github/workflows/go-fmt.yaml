@@ -2,6 +2,9 @@ name: Go Format
 
 on: [ pull_request, workflow_dispatch ]
 
+permissions:
+  contents: read
+
 jobs:
 
   format:
@@ -17,4 +20,9 @@ jobs:
     - name: Gofmt
       run: |
         cd api
-        gofmt -s -w .
+        unformatted=$(gofmt -s -l .)
+        if [ -n "$unformatted" ]; then
+          echo "Run 'make fmt'. These files need formatting:"
+          echo "$unformatted"
+          exit 1
+        fi
