@@ -3,6 +3,7 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
+	"log"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -29,6 +30,7 @@ func TestHandleNSSRejectsBadRequests(t *testing.T) {
 		"one location":   `{"loc0":{"lat":53.6,"lon":-1.5}}`,
 		"not on Earth":   `{"loc0":{"lat":500,"lon":0},"loc1":{"lat":500,"lon":1}}`,
 		"lon off Earth":  `{"loc0":{"lat":53,"lon":-181},"loc1":{"lat":53,"lon":-181}}`,
+		"far too long":   `{"loc0":` + strings.Repeat(" ", 5<<10) + `{"lat":53,"lon":-1},"loc1":{"lat":53,"lon":-1}}`,
 		"text for a lat": `{"loc0":{"lat":"x","lon":0},"loc1":{"lat":1,"lon":1}}`,
 	}
 	for name, body := range tests {
@@ -38,6 +40,19 @@ func TestHandleNSSRejectsBadRequests(t *testing.T) {
 				t.Errorf("expected 400, but got %d: %s", w.Code, w.Body)
 			}
 		})
+	}
+}
+
+// Where someone is stays out of the logs
+func TestHandleNSSKeepsLocationsPrivate(t *testing.T) {
+	db := testDB(t)
+	var logs strings.Builder
+	log.SetOutput(&logs)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+
+	post(db, `{"loc0":{"lat":53.6123,"lon":-1.5},"loc1":{"lat":53.5987,"lon":-1.5}}`)
+	if strings.Contains(logs.String(), "53.6123") || strings.Contains(logs.String(), "53.5987") {
+		t.Errorf("location was logged: %s", logs.String())
 	}
 }
 
