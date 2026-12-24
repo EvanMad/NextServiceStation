@@ -1,55 +1,31 @@
-import { Location, LocationError } from "../types/location";
+import { Location } from "../types/location";
 
-export const getCurrentPosition = (): Promise<Location> => {
-  return new Promise((resolve, reject) => {
+const errorMessages: Record<number, string> = {
+  1: "Location access is blocked. Allow it for this site in your browser settings, then try again.",
+  2: "Your device can't work out where it is. Try again with a clearer view of the sky.",
+  3: "Finding your location took too long. Try again.",
+};
+
+const getCurrentPosition = (): Promise<Location> =>
+  new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
-      reject({
-        message: "Geolocation is not supported by your browser",
-        code: -1,
-      } as LocationError);
+      reject(new Error("This browser can't share your location."));
       return;
     }
 
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        resolve({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        });
-      },
-      (error) => {
-        let message = "Failed to get location";
-        switch (error.code) {
-          case error.PERMISSION_DENIED:
-            message = "Location permission denied";
-            break;
-          case error.POSITION_UNAVAILABLE:
-            message = "Location information unavailable";
-            break;
-          case error.TIMEOUT:
-            message = "Location request timed out";
-            break;
-        }
-        reject({ message, code: error.code } as LocationError);
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 0,
-      },
+      ({ coords }) =>
+        resolve({ latitude: coords.latitude, longitude: coords.longitude }),
+      ({ code }) => reject(new Error(errorMessages[code] ?? errorMessages[2])),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
     );
   });
-};
 
+/** Two fixes a moment apart, so the API can tell which way you're heading. */
 export const getLocationPair = async (
-  delay: number = 500,
+  delay = 500,
 ): Promise<[Location, Location]> => {
-  try {
-    const firstLocation = await getCurrentPosition();
-    await new Promise((resolve) => setTimeout(resolve, delay));
-    const secondLocation = await getCurrentPosition();
-    return [firstLocation, secondLocation];
-  } catch (error) {
-    throw error;
-  }
+  const first = await getCurrentPosition();
+  await new Promise((resolve) => setTimeout(resolve, delay));
+  return [first, await getCurrentPosition()];
 };

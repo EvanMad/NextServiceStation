@@ -3,20 +3,20 @@ export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
+      // Values live in index.css so day and night can swap them.
       colors: {
-        primary: {
-          DEFAULT: "#3B82F6", // Blue-500
-          foreground: "#FFFFFF",
-        },
-        destructive: {
-          DEFAULT: "#EF4444", // Red-500
-          foreground: "#FFFFFF",
-        },
-        muted: {
-          DEFAULT: "#6B7280", // Gray-500
-          foreground: "#9CA3AF", // Gray-400
-        },
+        verge: "var(--verge)",
+        ink: "var(--ink)",
+        soft: "var(--ink-soft)",
+        faint: "var(--ink-faint)",
+        amber: "var(--amber)",
+        "on-amber": "var(--on-amber)",
       },
+      fontFamily: {
+        sans: ['"National Park Variable"', "system-ui", "sans-serif"],
+      },
+      // Wide enough for the road to run down the middle of the page.
+      screens: { wide: "900px" },
     },
   },
   plugins: [],
