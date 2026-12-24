@@ -55,8 +55,10 @@ func FromTextToPoint(s string) (Point, error) {
 	return Point{Lat: lat, Lon: lon}, nil
 }
 
+// calculateDistance is for comparing distances, so it's in degrees of latitude. Lines of longitude
+// get closer together away from the equator: in the UK they're only about 60% as far apart.
 func calculateDistance(p1, p2 Point) float64 {
 	latDiff := p1.Lat - p2.Lat
-	lonDiff := p1.Lon - p2.Lon
+	lonDiff := (p1.Lon - p2.Lon) * math.Cos(p2.Lat*math.Pi/180)
 	return math.Sqrt(latDiff*latDiff + lonDiff*lonDiff)
 }
