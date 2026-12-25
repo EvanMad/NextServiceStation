@@ -2,6 +2,8 @@ package main
 
 import (
 	"log"
+	"net/http"
+	"time"
 
 	"evan/nss/internal/db"
 	"evan/nss/internal/handlers"
@@ -38,8 +40,16 @@ func main() {
 	})
 
 	// Start server
-	err = r.Run(":8080")
-	if err != nil {
+	server := &http.Server{
+		Addr:    ":8080",
+		Handler: r,
+		// Without these, slow or idle connections are held open forever
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       2 * time.Minute,
+	}
+	if err := server.ListenAndServe(); err != nil {
 		log.Fatalf("Failed to start server: %v", err)
 	}
 }
