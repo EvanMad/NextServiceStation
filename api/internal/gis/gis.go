@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
 	"sort"
 )
 
@@ -40,30 +39,43 @@ type Facility struct {
 	FacilityName string `json:"facility_name"`
 }
 
+// GetNearestMotorwayWithStations finds the motorway closest to a point, and everything we know about
+// its service stations. It returns ErrNoServiceStations if there aren't any on it.
 func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, error) {
+	// Motorway points are stored as (lat, lon), and service stations as (lon, lat).
+	// Some services are on two motorways, written like "M9/M80".
+	// Prices are missing for some services, and are null when a garage doesn't sell that fuel.
 	query := `
                 WITH nearest_motorway AS (
-                        SELECT id, motorway, way_id, geom
+                        SELECT id, motorway, way_id
                         FROM motorways
                         ORDER BY geom <-> ST_SetSRID(ST_MakePoint($1, $2), 4326)
                         LIMIT 1
-                ),
-                service_stations AS (
-                        SELECT name, motorway, geom
-                        FROM service_stations
-                        WHERE motorway = (SELECT motorway FROM nearest_motorway)
                 )
                 SELECT
                         nm.id, nm.motorway, nm.way_id,
-                        json_agg(json_build_object(
-                                'name', ss.name,
-                                'motorway', ss.motorway,
-                                'wkt', ST_AsText(ss.geom),
-                                'distance', ST_Distance(geography(ss.geom), geography(ST_SetSRID(ST_MakePoint($2, $1), 4326))) * 0.000621371 -- Convert meters to miles
-                        )) as stations
-                FROM nearest_motorway nm
-                LEFT JOIN service_stations ss ON nm.motorway = ss.motorway
-                GROUP BY nm.id, nm.motorway, nm.way_id, nm.geom;
+                        (
+                                SELECT json_agg(json_build_object(
+                                        'name', ss.name,
+                                        'motorway', ss.motorway,
+                                        'wkt', ST_AsText(ss.geom),
+                                        'distance', ST_Distance(geography(ss.geom), geography(ST_SetSRID(ST_MakePoint($2, $1), 4326))) * 0.000621371, -- Convert meters to miles
+                                        'price1', COALESCE(fp.price_1, 0),
+                                        'price2', COALESCE(fp.price_2, 0),
+                                        'facilities', (
+                                                SELECT json_agg(json_build_object(
+                                                        'facility_type', f.facility_type,
+                                                        'facility_name', f.facility_name
+                                                ))
+                                                FROM facilities f
+                                                WHERE f.location = ss.name
+                                        )
+                                ))
+                                FROM service_stations ss
+                                LEFT JOIN fuel_prices fp ON fp.service_station_name = ss.name
+                                WHERE nm.motorway = ANY(string_to_array(ss.motorway, '/'))
+                        ) as stations
+                FROM nearest_motorway nm;
         `
 
 	var motorway Motorway
@@ -71,53 +83,24 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
 
 	err := db.QueryRow(query, lat, lon).Scan(&motorway.ID, &motorway.Motorway, &motorway.WayID, &stationsJSON)
 	if err != nil {
-		return Motorway{}, err
+		return Motorway{}, fmt.Errorf("error finding nearest motorway: %w", err)
+	}
+	if stationsJSON == nil {
+		return Motorway{}, ErrNoServiceStations
 	}
 
 	var stations []ServiceStation
-	if stationsJSON != nil {
-		err = json.Unmarshal(stationsJSON, &stations)
+	if err := json.Unmarshal(stationsJSON, &stations); err != nil {
+		return Motorway{}, fmt.Errorf("error unmarshalling service stations JSON: %w", err)
+	}
+
+	// Convert WKT strings to Point structs *after* unmarshalling using FromTextToPoint
+	for i := range stations {
+		point, err := FromTextToPoint(stations[i].WKT)
 		if err != nil {
-			return Motorway{}, fmt.Errorf("error unmarshalling service stations JSON: %w", err)
+			return Motorway{}, fmt.Errorf("error converting WKT to point: %w", err)
 		}
-
-		// Convert WKT strings to Point structs *after* unmarshalling using FromTextToPoint
-		for i := range stations {
-			point, err := FromTextToPoint(stations[i].WKT) // Use your FromTextToPoint
-			if err != nil {
-				return Motorway{}, fmt.Errorf("error converting WKT to point: %w", err)
-			}
-			stations[i].Geom = point // Assign the Point struct
-		}
-		// Add prices
-		for i := range stations {
-			query = `SELECT price_1, price_2 FROM fuel_prices WHERE service_station_name = $1;`
-			err = db.QueryRow(query, stations[i].Name).Scan(&stations[i].Price1, &stations[i].Price2)
-			if err != nil {
-				return Motorway{}, err
-			}
-		}
-		for i := range stations {
-			query = `SELECT facility_type, facility_name FROM facilities WHERE location = $1;`
-			rows, err := db.Query(query, stations[i].Name)
-			defer func() {
-				if err := rows.Close(); err != nil {
-					log.Printf("Error closing DB: %v", err)
-				}
-			}()
-			if err != nil {
-				return Motorway{}, err
-			}
-
-			for rows.Next() {
-				var facility Facility
-				err = rows.Scan(&facility.FacilityType, &facility.FacilityName)
-				if err != nil {
-					return Motorway{}, err
-				}
-				stations[i].Facilities = append(stations[i].Facilities, facility)
-			}
-		}
+		stations[i].Geom = point
 	}
 
 	motorway.ServiceStations = stations
