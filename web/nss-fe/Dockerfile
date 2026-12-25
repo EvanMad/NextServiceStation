@@ -21,6 +21,7 @@ FROM nginx:alpine
 
 # Copy the build output from the previous stage
 COPY --from=0 /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Expose port 80 for the Nginx server
 EXPOSE 80
