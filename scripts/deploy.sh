@@ -63,12 +63,13 @@ ssh "$REMOTE_USER@$REMOTE_HOST" << EOF
     ls -la || { echo 'Error: ls failed.'; exit 1; }
 
     # Ensure docker commands are available (often in PATH after sourcing profile)
-    docker-compose down || { echo 'Error: Docker compose down failed.'; exit 1; }
-    docker compose up --build -d || { echo 'Error: Docker compose up failed.'; exit 1; }
+    docker compose down || { echo 'Error: Docker compose down failed.'; exit 1; }
+    # --wait blocks until postgis passes its healthcheck, so the pipelines can connect
+    docker compose up --build -d --wait || { echo 'Error: Docker compose up failed.'; exit 1; }
 
     echo 'Running pipeline...'
     # Now 'uv' should be found because the environment is loaded
-    ./run-pipelines.sh || { echo 'Error: run-pipelines.sh failed.'; exit 1; }
+    ./scripts/run-pipelines.sh || { echo 'Error: run-pipelines.sh failed.'; exit 1; }
 
     echo 'Commands executed successfully.'
 EOF
