@@ -15,7 +15,9 @@ def scrape_uk_service_stations_with_coordinates():
 
     try:
         # Send a request to the main Wikipedia page
-        response = requests.get(main_url, headers={"User-Agent": "Mozilla/5.0"})
+        response = requests.get(
+            main_url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30
+        )
         response.raise_for_status()
 
         # Parse the HTML content
@@ -88,7 +90,7 @@ def scrape_coordinates_from_page(url):
     """
     try:
         # Send a request to the service station's Wikipedia page
-        response = requests.get(url, headers={"User-Agent": "Mozilla/5.0"})
+        response = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=30)
         response.raise_for_status()
 
         # Parse the HTML content
@@ -159,6 +161,8 @@ def convert_to_decimal(coords_str):
 
 if __name__ == "__main__":
     stations = scrape_uk_service_stations_with_coordinates()
+    if not stations:
+        raise SystemExit("No service stations found, so keeping the list we have.")
 
     # Specify the CSV file name
     csv_file = "service_stations.csv"
@@ -166,7 +170,7 @@ if __name__ == "__main__":
     # Open the file in write mode and create a CSV writer
     with open(csv_file, mode="w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(
-            file, fieldnames=["name", "latitude", "longitude", "motorways"]
+            file, fieldnames=["name", "latitude", "longitude", "motorway"]
         )
 
         # Write the header to the CSV file
@@ -179,7 +183,7 @@ if __name__ == "__main__":
                     "name": station["name"],
                     "latitude": station["latitude"],
                     "longitude": station["longitude"],
-                    "motorways": station["motorways"],
+                    "motorway": station["motorways"],
                 }
             )
 
