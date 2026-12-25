@@ -10,6 +10,8 @@ This struck me as not only annoying, but incredibly easy to solve. So I did.
 
 It is available on [NextServiceStation.co.uk](NextServiceStation.co.uk).
 
+I have written more extensively on the development of this project on [my blog](https://blog.evanmadurai.co.uk/blog/nextservicestation/).
+
 ### How it works
 NextServiceStation works by taking two sets of GPS coordinates (technically GNSS, but no one knows the difference), and then working out which motorway you are on, which direction you are heading, and then which service stations are the next ones along. It then tells you what’s there: fuel, food, shops, etc.
 

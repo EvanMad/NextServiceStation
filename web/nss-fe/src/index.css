@@ -2,15 +2,93 @@
 @tailwind components;
 @tailwind utilities;
 
-@keyframes slide-up {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
+/* Day: painted lines on tarmac. */
+:root {
+  color-scheme: light;
+  --verge: #c5dfa6;
+  --ink: #14301f;
+  --ink-soft: #44634a;
+  --ink-faint: #14301f4d;
+  --tarmac: #59625f;
+  --paint: #ffffff;
+  --amber: #ffb400;
+  --on-amber: #14301f;
+  --studs: none;
+
+  /* Room for one slip road to rejoin before the next leaves: twice RAMP in
+     Road.tsx, at the road's scale. */
+  --min-gap: 128px;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --min-gap: 176px;
   }
 }
 
-.animate-slide-up {
-  animation: slide-up 0.3s ease-out;
+/* Night: the paint fades and the cat's eyes take over. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --verge: #12241b;
+    --ink: #e3eedb;
+    --ink-soft: #92a890;
+    --ink-faint: #e3eedb4d;
+    --tarmac: #2b3432;
+    --paint: #6d7976;
+    --amber: #ffb400;
+    --on-amber: #14301f;
+    --studs: inline;
+  }
+}
+
+html {
+  background: var(--verge);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.studs {
+  display: var(--studs);
+}
+
+/* useDrive sets these variables on the page as it moves. */
+.lane {
+  stroke-dashoffset: var(--road, 0);
+}
+
+.car {
+  transform: translateY(var(--car, 0px));
+}
+
+.scenery {
+  transform: translateY(var(--scenery, 0px));
+  opacity: var(--fade, 1);
+}
+
+.slip {
+  transform: translateY(var(--scenery, 0px));
+  opacity: var(--fade-road, 1);
+}
+
+/* The route line sets off from the car. pathLength is normalised to 1. */
+@keyframes set-off {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.route {
+  stroke-dasharray: 1;
+  animation: set-off 0.9s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route {
+    animation: none;
+  }
 }

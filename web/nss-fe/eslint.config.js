@@ -15,9 +15,6 @@ export default tseslint.config(
         ...globals.browser, // Keep the browser globals
       },
     },
-    env: {
-      node: true, // Add node environment
-    },
     plugins: {
       "react-hooks": reactHooks,
       "react-refresh": reactRefresh,
