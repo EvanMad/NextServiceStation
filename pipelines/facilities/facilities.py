@@ -5,7 +5,7 @@ from bs4 import BeautifulSoup
 
 def get_services_info(url):
     try:
-        response = requests.get(url)
+        response = requests.get(url, timeout=30)
 
         if response.status_code == 200:
             soup = BeautifulSoup(response.text, "html.parser")
@@ -136,8 +136,14 @@ stations = [
 base_url = "https://motorwayservices.uk/"
 
 if __name__ == "__main__":
+    # Start from what we have, so a page that fails to load keeps its last known facilities
+    try:
+        with open("facilities.json") as f:
+            all_stations_data = json.load(f)
+    except FileNotFoundError:
+        all_stations_data = {}
+
     i = 0
-    all_stations_data = {}
     for station in stations:
         url = base_url + station
         station_data = get_services_info(url)
