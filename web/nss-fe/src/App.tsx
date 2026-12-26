@@ -6,7 +6,13 @@ import { StationEntry } from "./components/StationEntry";
 import { Motorway } from "./data/motorways";
 import { MIN_DRIVE, prefersStillness, useDrive } from "./hooks/useDrive";
 import { getLocationPair } from "./utils/location";
-import { answer, availableWants, matchStations, Want } from "./utils/wants";
+import {
+  answer,
+  availableWants,
+  formatMiles,
+  matchStations,
+  Want,
+} from "./utils/wants";
 
 const GAP_PX_PER_MILE = 4;
 
@@ -77,6 +83,25 @@ export default function App() {
     }
   };
 
+  const choose = (from: Station[], option: Want) => {
+    setWant(option);
+
+    const [target] = matchStations(from, option);
+    const entries = page.current!.querySelectorAll("main li");
+    const distance = (index: number) =>
+      entries[index].getBoundingClientRect().top;
+    // On phones the filters are above the list, so stay with them unless it's
+    // further on than the first services.
+    if (target === 0 && !road.wide) return;
+    window.scrollTo({
+      // Beside the filters, stop where the first services were to begin with.
+      top: road.wide
+        ? distance(target) - distance(0)
+        : distance(target) + window.scrollY - 96,
+      behavior: prefersStillness() ? "auto" : "smooth",
+    });
+  };
+
   const startOver = () => {
     setStations(null);
     setWant(null);
@@ -91,7 +116,10 @@ export default function App() {
     road.carY,
   );
   const { headline, detail } = found
-    ? answer(found, want, matches[0])
+    ? {
+        headline: `${found[0].name} is next, in ${formatMiles(found[0].miles)}.`,
+        detail: null,
+      }
     : loading
       ? {
           headline: "Finding out what's ahead.",
@@ -102,8 +130,7 @@ export default function App() {
       : stations
         ? {
             headline: "No services ahead that we can see.",
-            detail:
-              "This works while you're moving along a motorway, so we can tell which way you're heading. Try again once you're on your way.",
+            detail: "You have to be moving for us to get your direction.",
           }
         : {
             headline: "What's at the next services? And the one after that?",
@@ -142,21 +169,39 @@ export default function App() {
             </a>
           </p>
           {found && (
-            <p>
-              {picked
-                ? `${picked.name}, from the ${picked.from} end`
-                : `On the ${found[0].motorway}`}
-            </p>
+            <>
+              <p>
+                {picked
+                  ? `${picked.name}, from the ${picked.from} end`
+                  : `On the ${found[0].motorway}`}
+              </p>
+              <div className="flex gap-5">
+                {!picked && (
+                  <button
+                    className={textButton}
+                    disabled={loading}
+                    onClick={() => findServices(null)}
+                  >
+                    {loading ? "Updating" : "Update"}
+                  </button>
+                )}
+                <button className={textButton} onClick={startOver}>
+                  Start over
+                </button>
+              </div>
+            </>
           )}
 
           {/* Until there are results, the headline is centred on the buttons across
               the road. The car lines up with the top of this box, not the text. */}
           <div
             data-car
-            className={`mt-14 wide:mt-[14vh] ${found ? "" : "wide:flex wide:min-h-[calc(40vh+11.25rem)] wide:flex-col wide:justify-center"}`}
+            className={`mt-14 ${found ? "wide:mt-[calc(14vh-1.75rem)]" : "wide:mt-[14vh] wide:flex wide:min-h-[calc(40vh+11.25rem)] wide:flex-col wide:justify-center"}`}
             aria-live="polite"
           >
-            <h1 className="text-balance text-[2rem] font-extrabold leading-[1.08] tracking-tight wide:text-[3.25rem]">
+            <h1
+              className={`text-balance text-[2rem] font-extrabold leading-[1.08] tracking-tight ${found ? "wide:text-[2.5rem]" : "wide:text-[3.25rem]"}`}
+            >
               {headline}
             </h1>
             {detail && <p className="mt-4 max-w-[42ch]">{detail}</p>}
@@ -172,7 +217,7 @@ export default function App() {
                 <button
                   key={option}
                   aria-pressed={want === option}
-                  onClick={() => setWant(option)}
+                  onClick={() => choose(found, option)}
                   className="rounded-full px-3.5 py-1.5 text-base font-medium ring-2 ring-inset ring-faint transition-colors hover:ring-ink aria-pressed:bg-amber aria-pressed:text-on-amber aria-pressed:ring-amber"
                 >
                   {option ?? "Anything"}
@@ -181,19 +226,19 @@ export default function App() {
             </div>
           )}
           {found && (
-            <div className="mt-6 flex gap-6">
-              {!picked && (
-                <button
-                  className={textButton}
-                  disabled={loading}
-                  onClick={() => findServices(null)}
+            // Room for the longest answer, so the list below stays put on phones.
+            <div
+              aria-live="polite"
+              className="mt-5 min-h-[5.25rem] wide:min-h-0"
+            >
+              {want && (
+                <p
+                  key={want}
+                  className="answer text-xl font-bold leading-snug wide:text-2xl"
                 >
-                  {loading ? "Updating" : "Update"}
-                </button>
+                  {answer(found[matches[0]], want)}
+                </p>
               )}
-              <button className={textButton} onClick={startOver}>
-                Start over
-              </button>
             </div>
           )}
         </header>
