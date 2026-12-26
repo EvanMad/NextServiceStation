@@ -26,17 +26,16 @@ const toPoint = ({ latitude, longitude }: Location) => ({
 });
 
 /** The next services ahead, nearest first. Empty when there are none. */
-export const fetchStations = async (
-  [first, second]: [Location, Location],
-  demoMode: boolean,
-): Promise<Station[]> => {
+export const fetchStations = async ([first, second]: [
+  Location,
+  Location,
+]): Promise<Station[]> => {
   const response = await fetch(`${import.meta.env.VITE_API_URL}/nss`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       loc0: toPoint(first),
       loc1: toPoint(second),
-      demoMode,
     }),
   }).catch(() => {
     throw new Error("Couldn't connect. Check your signal, then try again.");

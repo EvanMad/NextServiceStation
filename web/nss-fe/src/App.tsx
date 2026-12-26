@@ -1,29 +1,22 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { fetchStations, Station } from "./api";
 import { Bay, Road } from "./components/Road";
+import { SetOff } from "./components/SetOff";
 import { StationEntry } from "./components/StationEntry";
+import { Motorway } from "./data/motorways";
 import { MIN_DRIVE, prefersStillness, useDrive } from "./hooks/useDrive";
-import { Location } from "./types/location";
 import { getLocationPair } from "./utils/location";
 import { answer, availableWants, matchStations, Want } from "./utils/wants";
 
-// The API swaps in these same coordinates for demo mode: M1 southbound, just
-// past Woolley Edge.
-const DEMO_LOCATIONS: [Location, Location] = [
-  { latitude: 53.616683, longitude: -1.551628 },
-  { latitude: 53.616568, longitude: -1.551672 },
-];
-
 const GAP_PX_PER_MILE = 4;
 
-const primaryButton =
-  "rounded-full bg-ink px-6 py-3 text-lg font-semibold text-verge transition-opacity hover:opacity-85 disabled:opacity-60";
 const textButton =
   "font-semibold underline decoration-2 underline-offset-4 hover:decoration-amber disabled:opacity-60";
 
 export default function App() {
   const [stations, setStations] = useState<Station[] | null>(null);
-  const [demoMode, setDemoMode] = useState(false);
+  // The motorway they chose to look along, or null if this is where they are.
+  const [picked, setPicked] = useState<Motorway | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [want, setWant] = useState<Want>(null);
@@ -59,13 +52,13 @@ export default function App() {
     return () => observer.disconnect();
   }, [stations, error, loading]);
 
-  const findServices = async (demo: boolean) => {
+  const findServices = async (motorway: Motorway | null) => {
     setLoading(true);
     setError(null);
-    setDemoMode(demo);
+    setPicked(motorway);
     try {
       const search = async () =>
-        fetchStations(demo ? DEMO_LOCATIONS : await getLocationPair(), demo);
+        fetchStations(motorway?.start ?? (await getLocationPair()));
       const searching = search();
       const drive = new Promise((resolve) =>
         setTimeout(resolve, prefersStillness() ? 0 : MIN_DRIVE),
@@ -102,8 +95,8 @@ export default function App() {
     : loading
       ? {
           headline: "Finding out what's ahead.",
-          detail: demoMode
-            ? "Heading south on the M1, just past Woolley Edge."
+          detail: picked
+            ? `Joining the ${picked.name} at the ${picked.from} end.`
             : "If your browser asks, allow it to use your location.",
         }
       : stations
@@ -116,6 +109,12 @@ export default function App() {
             headline: "What's at the next services? And the one after that?",
             detail: null,
           };
+
+  const problem = error && (
+    <p role="alert" className="mb-2 mt-4 max-w-[40ch] font-semibold">
+      {error}
+    </p>
+  );
 
   return (
     <div
@@ -144,8 +143,9 @@ export default function App() {
           </p>
           {found && (
             <p>
-              {demoMode ? "Demo on the " : "On the "}
-              {found[0].motorway}
+              {picked
+                ? `${picked.name}, from the ${picked.from} end`
+                : `On the ${found[0].motorway}`}
             </p>
           )}
 
@@ -182,13 +182,15 @@ export default function App() {
           )}
           {found && (
             <div className="mt-6 flex gap-6">
-              <button
-                className={textButton}
-                disabled={loading}
-                onClick={() => findServices(demoMode)}
-              >
-                {loading ? "Updating" : "Update"}
-              </button>
+              {!picked && (
+                <button
+                  className={textButton}
+                  disabled={loading}
+                  onClick={() => findServices(null)}
+                >
+                  {loading ? "Updating" : "Update"}
+                </button>
+              )}
               <button className={textButton} onClick={startOver}>
                 Start over
               </button>
@@ -196,7 +198,7 @@ export default function App() {
           )}
         </header>
 
-        <main className="scenery flex flex-col pb-8 wide:col-start-3 wide:min-h-dvh wide:pt-[calc(14vh+6rem)]">
+        <main className="scenery flex flex-col pb-8 wide:col-start-3 wide:pb-6 wide:min-h-dvh wide:pt-[calc(14vh+6rem)]">
           {found ? (
             <ol>
               {found.map((station, index) => {
@@ -220,34 +222,20 @@ export default function App() {
               })}
             </ol>
           ) : (
-            <div
-              data-bay
-              className="mt-24 flex flex-col items-start gap-5 py-3 wide:mt-[20vh]"
+            <SetOff
+              loading={loading}
+              onLocate={() => findServices(null)}
+              onPick={findServices}
             >
-              <button
-                className={primaryButton}
-                disabled={loading}
-                onClick={() => findServices(false)}
-              >
-                {loading ? "Finding services" : "Use my location"}
-              </button>
-              <button
-                className={textButton}
-                disabled={loading}
-                onClick={() => findServices(true)}
-              >
-                Try a demo on the M1
-              </button>
-            </div>
+              {problem}
+            </SetOff>
           )}
 
-          {error && (
-            <p role="alert" className="mt-6 max-w-[40ch] font-semibold">
-              {error}
-            </p>
-          )}
+          {found && problem}
 
-          <footer className="mt-auto pt-32 text-sm leading-relaxed text-soft">
+          <footer
+            className={`mt-auto pt-32 text-sm leading-relaxed text-soft ${found ? "" : "wide:pt-2"}`}
+          >
             <p>Don't use if you are driving please!</p>
             <p>
               Made by{" "}

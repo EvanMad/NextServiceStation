@@ -13,6 +13,7 @@
   --paint: #ffffff;
   --amber: #ffb400;
   --on-amber: #14301f;
+  --sign: #0a57a4; /* motorway sign blue */
   --studs: none;
 
   /* Room for one slip road to rejoin before the next leaves: twice RAMP in
@@ -38,6 +39,7 @@
     --paint: #6d7976;
     --amber: #ffb400;
     --on-amber: #14301f;
+    --sign: #1a5fa8;
     --studs: inline;
   }
 }
@@ -45,6 +47,8 @@
 html {
   background: var(--verge);
   color: var(--ink);
+  /* Or the road jumps sideways when the page gets long enough to scroll. */
+  scrollbar-gutter: stable;
 }
 
 :focus-visible {
