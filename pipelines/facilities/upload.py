@@ -96,7 +96,8 @@ def load_and_store_facilities(json_file, conn_params):
             conn.close()
 
 
-DB_HOST = "localhost"
+DB_HOST = os.getenv("PIPELINE_DB_HOST", "localhost")
+DB_PORT = os.getenv("PIPELINE_DB_PORT", "5432")
 DB_USER = os.getenv("POSTGRES_USER")
 DB_PASSWORD = os.getenv("POSTGRES_PASSWORD")
 DB_NAME = os.getenv("POSTGRES_DBNAME")
@@ -106,6 +107,7 @@ if __name__ == "__main__":
     json_file = "facilities.json"
     conn_params = {
         "host": DB_HOST,
+        "port": DB_PORT,
         "user": DB_USER,
         "password": DB_PASSWORD,
         "dbname": DB_NAME,
