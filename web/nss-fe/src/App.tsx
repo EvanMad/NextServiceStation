@@ -114,8 +114,7 @@ export default function App() {
           }
         : {
             headline: "What's at the next services? And the one after that?",
-            detail:
-              "The big sign only tells you about one. Share your location and see what's at the next five.",
+            detail: null,
           };
 
   return (
@@ -135,7 +134,14 @@ export default function App() {
 
       <div className="relative mx-auto min-h-dvh max-w-6xl pl-[128px] pr-5 wide:grid wide:grid-cols-[1fr_270px_1fr] wide:px-10">
         <header className="pt-6 wide:sticky wide:top-0 wide:-ml-2 wide:h-dvh wide:overflow-y-auto wide:pb-6 wide:pl-2 wide:pr-14 wide:pt-10">
-          <p className="font-bold">NextServiceStation</p>
+          <p className="font-bold">
+            <a
+              href="/"
+              className="decoration-amber decoration-2 underline-offset-4 hover:underline"
+            >
+              NextServiceStation
+            </a>
+          </p>
           {found && (
             <p>
               {demoMode ? "Demo on the " : "On the "}
@@ -236,7 +242,7 @@ export default function App() {
           )}
 
           <footer className="mt-auto pt-32 text-sm leading-relaxed text-soft">
-            <p>Driving? Hand this to a passenger.</p>
+            <p>Don't use if you are driving please!</p>
             <p>
               Made by{" "}
               <a className="underline" href="https://evanmadurai.co.uk">
