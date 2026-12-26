@@ -65,6 +65,12 @@ with engine.connect() as conn:
         );
     """)
     )
+    # Lets the API find the nearest point without measuring the distance to all of them
+    conn.execute(
+        text(
+            "CREATE INDEX IF NOT EXISTS motorways_geom_idx ON motorways USING GIST (geom);"
+        )
+    )
     conn.commit()
     print("Motorway table created")
 
