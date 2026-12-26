@@ -149,7 +149,7 @@ export default function App() {
             </p>
           )}
 
-          <div data-car className="mt-10 wide:mt-[10vh]" aria-live="polite">
+          <div data-car className="mt-14 wide:mt-[14vh]" aria-live="polite">
             <h1 className="text-balance text-[2rem] font-extrabold leading-[1.08] tracking-tight wide:text-[3.25rem]">
               {headline}
             </h1>
@@ -190,7 +190,7 @@ export default function App() {
           )}
         </header>
 
-        <main className="scenery flex flex-col pb-8 wide:col-start-3 wide:min-h-dvh wide:pt-[calc(10vh+6rem)]">
+        <main className="scenery flex flex-col pb-8 wide:col-start-3 wide:min-h-dvh wide:pt-[calc(14vh+6rem)]">
           {found ? (
             <ol>
               {found.map((station, index) => {
