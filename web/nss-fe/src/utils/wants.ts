@@ -50,29 +50,9 @@ export const formatMiles = (miles: number) => {
   return rounded === 1 ? "1 mile" : `${rounded} miles`;
 };
 
-const list = new Intl.ListFormat("en-GB");
-
-/** The headline, and a line on what to drive past to get there. */
-export const answer = (stations: Station[], want: Want, target: number) => {
-  const { name, miles, ...station } = stations[target];
-  const distance = formatMiles(miles);
+/** Where to stop for it. */
+export const answer = (station: Station, want: Want) => {
+  const place = `${station.name}, in ${formatMiles(station.miles)}`;
   const fuel = fuelKey(want);
-
-  const headline = fuel
-    ? `The cheapest ${fuel} is ${station[fuel]}p at ${name}, in ${distance}.`
-    : want
-      ? `The next ${want} is at ${name}, in ${distance}.`
-      : `${name} is next, in ${distance}.`;
-
-  const priced = fuel ? stations.filter((s) => s[fuel]).length : 0;
-  const caveat =
-    fuel && priced < stations.length
-      ? ` We only have prices for ${priced} of the ${stations.length} services ahead.`
-      : "";
-
-  if (target === 0) {
-    return { headline, detail: want ? `It's the next one.${caveat}` : "" };
-  }
-  const skipped = list.format(stations.slice(0, target).map((s) => s.name));
-  return { headline, detail: `Drive past ${skipped}.${caveat}` };
+  return fuel ? `${station[fuel]}p at ${place}` : place;
 };

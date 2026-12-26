@@ -91,7 +91,19 @@ html {
   animation: set-off 0.9s cubic-bezier(0.5, 0, 0.2, 1);
 }
 
+/* The answer to a different filter eases in where the last one was. */
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.answer {
+  animation: appear 0.25s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .answer,
   .route {
     animation: none;
   }
