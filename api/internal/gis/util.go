@@ -7,6 +7,11 @@ import (
 	"strings"
 )
 
+// Valid reports whether the point is somewhere on Earth
+func (p Point) Valid() bool {
+	return math.Abs(p.Lat) <= 90 && math.Abs(p.Lon) <= 180
+}
+
 func ParseFloat(s string) float64 {
 	var val float64
 	_, err := fmt.Sscanf(s, "%f", &val)
