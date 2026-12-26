@@ -6,7 +6,8 @@ from dotenv import load_dotenv
 dotenv_path = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
 load_dotenv(dotenv_path)
 
-DB_HOST = "localhost"
+DB_HOST = os.getenv("PIPELINE_DB_HOST", "localhost")
+DB_PORT = os.getenv("PIPELINE_DB_PORT", "5432")
 DB_USER = os.getenv("POSTGRES_USER")
 DB_PASSWORD = os.getenv("POSTGRES_PASSWORD")
 DB_NAME = os.getenv("POSTGRES_DBNAME")
@@ -15,6 +16,7 @@ DB_SSLMODE = os.getenv("POSTGRES_SSLMODE", "disable")
 # Database connection settings
 conn_params = {
     "host": DB_HOST,
+    "port": DB_PORT,
     "user": DB_USER,
     "password": DB_PASSWORD,
     "dbname": DB_NAME,
