@@ -49,7 +49,9 @@ with open("service_stations.csv", mode="r") as file:
             cursor.execute(
                 """
                 INSERT INTO service_stations (name, geom, motorway)
-                VALUES (%s, ST_SetSRID(ST_MakePoint(%s, %s), 4326), %s);
+                VALUES (%s, ST_SetSRID(ST_MakePoint(%s, %s), 4326), %s)
+                ON CONFLICT (name) DO UPDATE
+                SET geom = EXCLUDED.geom, motorway = EXCLUDED.motorway;
             """,
                 (name, longitude, latitude, motorway),
             )

@@ -41,6 +41,8 @@ def load_and_store_facilities(json_file, conn_params):
         print(f"Error: Invalid JSON format in '{json_file}'.")
         return
 
+    conn = None
+    cursor = None
     try:
         conn = psycopg2.connect(**conn_params)
         cursor = conn.cursor()
@@ -56,27 +58,23 @@ def load_and_store_facilities(json_file, conn_params):
 
         conn.commit()
 
+        # Replace existing data in one transaction so re-runs don't leave stale rows
+        cursor.execute("DELETE FROM facilities;")
+
         for location, facilities in data.items():
             db_location = find_matching_location(location, cursor)
 
             if db_location:
                 for facility_type, facility_names in facilities.items():
                     for facility_name in facility_names:
-                        try:
-                            cursor.execute(
-                                """
-                                INSERT INTO facilities (location, facility_type, facility_name)
-                                VALUES (%s, %s, %s);
-                            """,
-                                (db_location, facility_type, facility_name),
-                            )
-                            conn.commit()
-                        except psycopg2.IntegrityError as e:
-                            print(
-                                f"Warning: Skipping insertion for location '{db_location}', facility '{facility_name}'. Error: {e}"
-                            )
-                            conn.rollback()
-                            conn.commit()
+                        cursor.execute(
+                            """
+                            INSERT INTO facilities (location, facility_type, facility_name)
+                            VALUES (%s, %s, %s)
+                            ON CONFLICT DO NOTHING;
+                        """,
+                            (db_location, facility_type, facility_name),
+                        )
 
             else:
                 print(
@@ -88,7 +86,9 @@ def load_and_store_facilities(json_file, conn_params):
 
     except psycopg2.Error as e:
         print(f"Error: Database operation failed: {e}")
-        conn.rollback()
+        if conn:
+            conn.rollback()
+        raise
     finally:
         if cursor:
             cursor.close()
