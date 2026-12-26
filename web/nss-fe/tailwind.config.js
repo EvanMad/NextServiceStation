@@ -11,6 +11,7 @@ export default {
         faint: "var(--ink-faint)",
         amber: "var(--amber)",
         "on-amber": "var(--on-amber)",
+        sign: "var(--sign)",
       },
       fontFamily: {
         sans: ['"National Park Variable"', "system-ui", "sans-serif"],
