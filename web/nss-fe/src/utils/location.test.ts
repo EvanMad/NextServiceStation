@@ -78,7 +78,7 @@ test("wants more distance when the fixes are less accurate", async () => {
 
 test("says so when you're not moving", async () => {
   const pair = getLocationPair();
-  const result = expect(pair).rejects.toThrow("don't seem to be moving");
+  const result = expect(pair).rejects.toThrow("have to be moving");
   fix(0);
   fix(6);
   fix(3);

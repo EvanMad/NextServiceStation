@@ -1,29 +1,28 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { fetchStations, Station } from "./api";
 import { Bay, Road } from "./components/Road";
+import { SetOff } from "./components/SetOff";
 import { StationEntry } from "./components/StationEntry";
+import { Motorway } from "./data/motorways";
 import { MIN_DRIVE, prefersStillness, useDrive } from "./hooks/useDrive";
-import { Location } from "./types/location";
 import { getLocationPair } from "./utils/location";
-import { answer, availableWants, matchStations, Want } from "./utils/wants";
-
-// The API swaps in these same coordinates for demo mode: M1 southbound, just
-// past Woolley Edge.
-const DEMO_LOCATIONS: [Location, Location] = [
-  { latitude: 53.616683, longitude: -1.551628 },
-  { latitude: 53.616568, longitude: -1.551672 },
-];
+import {
+  answer,
+  availableWants,
+  formatMiles,
+  matchStations,
+  Want,
+} from "./utils/wants";
 
 const GAP_PX_PER_MILE = 4;
 
-const primaryButton =
-  "rounded-full bg-ink px-6 py-3 text-lg font-semibold text-verge transition-opacity hover:opacity-85 disabled:opacity-60";
 const textButton =
   "font-semibold underline decoration-2 underline-offset-4 hover:decoration-amber disabled:opacity-60";
 
 export default function App() {
   const [stations, setStations] = useState<Station[] | null>(null);
-  const [demoMode, setDemoMode] = useState(false);
+  // The motorway they chose to look along, or null if this is where they are.
+  const [picked, setPicked] = useState<Motorway | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [want, setWant] = useState<Want>(null);
@@ -59,13 +58,13 @@ export default function App() {
     return () => observer.disconnect();
   }, [stations, error, loading]);
 
-  const findServices = async (demo: boolean) => {
+  const findServices = async (motorway: Motorway | null) => {
     setLoading(true);
     setError(null);
-    setDemoMode(demo);
+    setPicked(motorway);
     try {
       const search = async () =>
-        fetchStations(demo ? DEMO_LOCATIONS : await getLocationPair(), demo);
+        fetchStations(motorway?.start ?? (await getLocationPair()));
       const searching = search();
       const drive = new Promise((resolve) =>
         setTimeout(resolve, prefersStillness() ? 0 : MIN_DRIVE),
@@ -84,6 +83,25 @@ export default function App() {
     }
   };
 
+  const choose = (from: Station[], option: Want) => {
+    setWant(option);
+
+    const [target] = matchStations(from, option);
+    const entries = page.current!.querySelectorAll("main li");
+    const distance = (index: number) =>
+      entries[index].getBoundingClientRect().top;
+    // On phones the filters are above the list, so stay with them unless it's
+    // further on than the first services.
+    if (target === 0 && !road.wide) return;
+    window.scrollTo({
+      // Beside the filters, stop where the first services were to begin with.
+      top: road.wide
+        ? distance(target) - distance(0)
+        : distance(target) + window.scrollY - 96,
+      behavior: prefersStillness() ? "auto" : "smooth",
+    });
+  };
+
   const startOver = () => {
     setStations(null);
     setWant(null);
@@ -98,25 +116,32 @@ export default function App() {
     road.carY,
   );
   const { headline, detail } = found
-    ? answer(found, want, matches[0])
+    ? {
+        headline: `${found[0].name} is next, in ${formatMiles(found[0].miles)}.`,
+        detail: null,
+      }
     : loading
       ? {
           headline: "Finding out what's ahead.",
-          detail: demoMode
-            ? "Heading south on the M1, just past Woolley Edge."
-            : "If your browser asks, allow it to use your location. It takes a few seconds on the move to see which way you're heading.",
+          detail: picked
+            ? `Joining the ${picked.name} at the ${picked.from} end.`
+            : "If your browser asks, allow it to use your location.",
         }
       : stations
         ? {
             headline: "No services ahead that we can see.",
-            detail:
-              "This works while you're moving along a motorway, so we can tell which way you're heading. Try again once you're on your way.",
+            detail: null,
           }
         : {
             headline: "What's at the next services? And the one after that?",
-            detail:
-              "The big sign only tells you about one. Share your location and see what's at the next five.",
+            detail: null,
           };
+
+  const problem = error && (
+    <p role="alert" className="mb-2 mt-4 max-w-[40ch] font-semibold">
+      {error}
+    </p>
+  );
 
   return (
     <div
@@ -135,16 +160,48 @@ export default function App() {
 
       <div className="relative mx-auto min-h-dvh max-w-6xl pl-[128px] pr-5 wide:grid wide:grid-cols-[1fr_270px_1fr] wide:px-10">
         <header className="pt-6 wide:sticky wide:top-0 wide:-ml-2 wide:h-dvh wide:overflow-y-auto wide:pb-6 wide:pl-2 wide:pr-14 wide:pt-10">
-          <p className="font-bold">NextServiceStation</p>
+          <p className="font-bold">
+            <a
+              href="/"
+              className="decoration-amber decoration-2 underline-offset-4 hover:underline"
+            >
+              NextServiceStation
+            </a>
+          </p>
           {found && (
-            <p>
-              {demoMode ? "Demo on the " : "On the "}
-              {found[0].motorway}
-            </p>
+            <>
+              <p>
+                {picked
+                  ? `${picked.name}, from the ${picked.from} end`
+                  : `On the ${found[0].motorway}`}
+              </p>
+              <div className="flex gap-5">
+                {!picked && (
+                  <button
+                    className={textButton}
+                    disabled={loading}
+                    onClick={() => findServices(null)}
+                  >
+                    {loading ? "Updating" : "Update"}
+                  </button>
+                )}
+                <button className={textButton} onClick={startOver}>
+                  Start over
+                </button>
+              </div>
+            </>
           )}
 
-          <div data-car className="mt-10 wide:mt-[10vh]" aria-live="polite">
-            <h1 className="text-balance text-[2rem] font-extrabold leading-[1.08] tracking-tight wide:text-[3.25rem]">
+          {/* Until there are results, the headline is centred on the buttons across
+              the road. The car lines up with the top of this box, not the text. */}
+          <div
+            data-car
+            className={`mt-14 ${found ? "wide:mt-[calc(14vh-1.75rem)]" : "wide:mt-[14vh] wide:flex wide:min-h-[calc(40vh+11.25rem)] wide:flex-col wide:justify-center"}`}
+            aria-live="polite"
+          >
+            <h1
+              className={`text-balance text-[2rem] font-extrabold leading-[1.08] tracking-tight ${found ? "wide:text-[2.5rem]" : "wide:text-[3.25rem]"}`}
+            >
               {headline}
             </h1>
             {detail && <p className="mt-4 max-w-[42ch]">{detail}</p>}
@@ -160,7 +217,7 @@ export default function App() {
                 <button
                   key={option}
                   aria-pressed={want === option}
-                  onClick={() => setWant(option)}
+                  onClick={() => choose(found, option)}
                   className="rounded-full px-3.5 py-1.5 text-base font-medium ring-2 ring-inset ring-faint transition-colors hover:ring-ink aria-pressed:bg-amber aria-pressed:text-on-amber aria-pressed:ring-amber"
                 >
                   {option ?? "Anything"}
@@ -169,22 +226,24 @@ export default function App() {
             </div>
           )}
           {found && (
-            <div className="mt-6 flex gap-6">
-              <button
-                className={textButton}
-                disabled={loading}
-                onClick={() => findServices(demoMode)}
-              >
-                {loading ? "Updating" : "Update"}
-              </button>
-              <button className={textButton} onClick={startOver}>
-                Start over
-              </button>
+            // Room for the longest answer, so the list below stays put on phones.
+            <div
+              aria-live="polite"
+              className="mt-5 min-h-[5.25rem] wide:min-h-0"
+            >
+              {want && (
+                <p
+                  key={want}
+                  className="answer text-xl font-bold leading-snug wide:text-2xl"
+                >
+                  {answer(found[matches[0]], want)}
+                </p>
+              )}
             </div>
           )}
         </header>
 
-        <main className="scenery flex flex-col pb-8 wide:col-start-3 wide:min-h-dvh wide:pt-[calc(10vh+6rem)]">
+        <main className="scenery flex flex-col pb-8 wide:col-start-3 wide:pb-6 wide:min-h-dvh wide:pt-[calc(14vh+6rem)]">
           {found ? (
             <ol>
               {found.map((station, index) => {
@@ -208,35 +267,21 @@ export default function App() {
               })}
             </ol>
           ) : (
-            <div
-              data-bay
-              className="mt-24 flex flex-col items-start gap-5 py-3 wide:mt-[20vh]"
+            <SetOff
+              loading={loading}
+              onLocate={() => findServices(null)}
+              onPick={findServices}
             >
-              <button
-                className={primaryButton}
-                disabled={loading}
-                onClick={() => findServices(false)}
-              >
-                {loading ? "Finding services" : "Use my location"}
-              </button>
-              <button
-                className={textButton}
-                disabled={loading}
-                onClick={() => findServices(true)}
-              >
-                Try a demo on the M1
-              </button>
-            </div>
+              {problem}
+            </SetOff>
           )}
 
-          {error && (
-            <p role="alert" className="mt-6 max-w-[40ch] font-semibold">
-              {error}
-            </p>
-          )}
+          {found && problem}
 
-          <footer className="mt-auto pt-32 text-sm leading-relaxed text-soft">
-            <p>Driving? Hand this to a passenger.</p>
+          <footer
+            className={`mt-auto pt-32 text-sm leading-relaxed text-soft ${found ? "" : "wide:pt-2"}`}
+          >
+            <p>Don't use if you are driving please!</p>
             <p>
               Made by{" "}
               <a className="underline" href="https://evanmadurai.co.uk">

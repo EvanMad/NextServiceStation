@@ -49,7 +49,7 @@ export const getLocationPair = (): Promise<[Location, Location]> =>
     const giveUp = () =>
       fail(
         first
-          ? "You don't seem to be moving. Try again once you're driving along the motorway, so we can tell which way you're heading."
+          ? "You have to be moving for us to get your direction."
           : errorMessages[2],
       );
 
