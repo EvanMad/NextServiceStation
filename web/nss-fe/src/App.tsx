@@ -149,7 +149,13 @@ export default function App() {
             </p>
           )}
 
-          <div data-car className="mt-14 wide:mt-[14vh]" aria-live="polite">
+          {/* Until there are results, the headline is centred on the buttons across
+              the road. The car lines up with the top of this box, not the text. */}
+          <div
+            data-car
+            className={`mt-14 wide:mt-[14vh] ${found ? "" : "wide:flex wide:min-h-[calc(40vh+11.25rem)] wide:flex-col wide:justify-center"}`}
+            aria-live="polite"
+          >
             <h1 className="text-balance text-[2rem] font-extrabold leading-[1.08] tracking-tight wide:text-[3.25rem]">
               {headline}
             </h1>
