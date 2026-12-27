@@ -290,6 +290,13 @@ export default function App() {
               with data from{" "}
               <a className="underline" href="https://motorwayservices.uk/">
                 Motorway Services Online
+              </a>{" "}
+              and{" "}
+              <a
+                className="underline"
+                href="https://www.gov.uk/government/collections/fuel-finder"
+              >
+                GOV.UK Fuel Finder
               </a>
               .
             </p>
