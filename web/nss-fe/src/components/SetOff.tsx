@@ -17,7 +17,9 @@ export const SetOff = ({ loading, onLocate, onPick, children }: Props) => {
   const [picking, setPicking] = useState(false);
 
   return (
-    <div className="mt-24 wide:mt-[calc(20vh-1.85rem)]">
+    // On phones the gap shrinks to keep the footer on the screen. Everything else
+    // is about 33rem tall.
+    <div className="mt-[clamp(1.75rem,calc(100svh-33rem),6rem)] wide:mt-[calc(20vh-1.85rem)]">
       {/* Only this much gets a slip road, so opening the list doesn't stretch it. */}
       <div data-bay className="flex flex-col items-start gap-5 py-3">
         <button
