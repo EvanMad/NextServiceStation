@@ -75,12 +75,18 @@ print(df.head())
 
 # Database connection (PostGIS inside Docker)
 
-DB_HOST = "localhost"
+DB_HOST = os.getenv("PIPELINE_DB_HOST", "localhost")
+DB_PORT = os.getenv("PIPELINE_DB_PORT", "5432")
 DB_USER = os.getenv("POSTGRES_USER")
 DB_PASSWORD = os.getenv("POSTGRES_PASSWORD")
 DB_NAME = os.getenv("POSTGRES_DBNAME")
 
-engine = create_engine(f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:5432/{DB_NAME}")
+# Send inserts in batches: one round trip per row takes hours on a remote database
+engine = create_engine(
+    f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}",
+    executemany_mode="values_plus_batch",
+    executemany_batch_page_size=1000,
+)
 print("engine setup")
 
 # Create table (if not exists)
@@ -116,15 +122,7 @@ insert_query = text("""
 # Replace existing data so re-runs don't duplicate rows (same transaction as the inserts)
 with engine.connect() as conn:
     conn.execute(text("TRUNCATE motorways RESTART IDENTITY;"))
-    for _, row in df.iterrows():
-        conn.execute(
-            insert_query,
-            {
-                "motorway": row["motorway"],
-                "way_id": row["way_id"],
-                "geometry": row["geometry"],
-            },
-        )
+    conn.execute(insert_query, data)
     conn.commit()
 
 print("Motorway data stored in PostGIS!")
