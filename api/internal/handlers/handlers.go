@@ -52,7 +52,7 @@ func HandleNSS(c *gin.Context, db *sql.DB) {
 		log.Printf("Demo mode enabled, using demo coordinates")
 	}
 
-	motorway, err := gis.GetNearestMotorwayWithStations(db, req.Loc0.Lat, req.Loc0.Lon)
+	stations, err := gis.NextStations(db, *req.Loc0, *req.Loc1, 5)
 	if errors.Is(err, gis.ErrNoServiceStations) {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 		return
@@ -62,8 +62,7 @@ func HandleNSS(c *gin.Context, db *sql.DB) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not look up service stations"})
 		return
 	}
-	movingTowards := gis.GetDirection(motorway.ServiceStations, *req.Loc0, *req.Loc1, 5)
 
 	fmt.Printf("query took %d ns\n", time.Since(start))
-	c.JSON(http.StatusOK, gin.H{"stations": movingTowards})
+	c.JSON(http.StatusOK, gin.H{"stations": stations})
 }
