@@ -52,7 +52,7 @@ func HandleNSS(c *gin.Context, db *sql.DB) {
 		log.Printf("Demo mode enabled, using demo coordinates")
 	}
 
-	stations, err := gis.NextStations(db, *req.Loc0, *req.Loc1, 5)
+	stations, err := gis.NextStations(db, *req.Loc0, *req.Loc1)
 	if errors.Is(err, gis.ErrNoServiceStations) {
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
 		return
