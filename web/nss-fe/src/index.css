@@ -51,6 +51,13 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Phones: no grey flash on every tap, and no zooming in on a quick second one. */
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
 :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
@@ -69,9 +76,13 @@ html {
   transform: translateY(var(--car, 0px));
 }
 
+/* On its own layer and hidden once it's faded, or iPhones leave the last faint
+   frame of it on the screen. */
 .scenery {
   transform: translateY(var(--scenery, 0px));
   opacity: var(--fade, 1);
+  visibility: var(--shown, visible);
+  will-change: transform, opacity;
 }
 
 .slip {

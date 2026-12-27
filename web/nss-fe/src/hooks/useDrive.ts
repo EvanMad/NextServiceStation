@@ -86,6 +86,7 @@ export const useDrive = (
       root.style.setProperty("--scenery", `${m.scenery}px`);
       root.style.setProperty("--car", `${m.car}px`);
       root.style.setProperty("--fade", `${fade}`);
+      root.style.setProperty("--shown", fade > 0 ? "visible" : "hidden");
       root.style.setProperty("--fade-road", `${fadeRoad}`);
     };
 
