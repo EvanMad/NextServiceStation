@@ -286,25 +286,11 @@ export default function App() {
           <footer
             className={`mt-auto text-sm leading-relaxed text-soft ${found ? "pt-32" : "pt-6 wide:pt-2"}`}
           >
-            <p>Don't use if you are driving please!</p>
-            <p>
-              Made by{" "}
-              <a className="underline" href="https://evanmadurai.co.uk">
-                Evan Madurai
-              </a>{" "}
-              with data from{" "}
-              <a className="underline" href="https://motorwayservices.uk/">
-                Motorway Services Online
-              </a>{" "}
-              and{" "}
-              <a
-                className="underline"
-                href="https://www.gov.uk/government/collections/fuel-finder"
-              >
-                GOV.UK Fuel Finder
-              </a>
-              .
-            </p>
+            Made by{" "}
+            <a className="underline" href="https://evanmadurai.co.uk">
+              Evan Madurai
+            </a>{" "}
+            in Leeds :)
           </footer>
         </main>
       </div>
