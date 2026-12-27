@@ -35,9 +35,9 @@ type Facility struct {
 	FacilityName string `json:"facility_name"`
 }
 
-// NextStations finds the next service stations for someone who has just driven from loc0 to loc1. It
-// returns ErrNoServiceStations if there aren't any on their motorway.
-func NextStations(db *sql.DB, loc0, loc1 Point, limit int) ([]ServiceStation, error) {
+// NextStations finds all the service stations ahead of someone who has just driven from loc0 to loc1.
+// It returns ErrNoServiceStations if there aren't any on their motorway.
+func NextStations(db *sql.DB, loc0, loc1 Point) ([]ServiceStation, error) {
 	roads, err := getRoadsNear(db, loc1)
 	if err != nil {
 		return nil, fmt.Errorf("error finding nearest motorways: %w", err)
@@ -52,7 +52,7 @@ func NextStations(db *sql.DB, loc0, loc1 Point, limit int) ([]ServiceStation, er
 		return nil, err
 	}
 	road := slices.DeleteFunc(roads, func(s segment) bool { return s.motorway != motorway })
-	return StationsAhead(road, stations, loc0, loc1, limit), nil
+	return StationsAhead(road, stations, loc0, loc1), nil
 }
 
 // getRoadsNear gets all of every motorway that's near a point. There's more than one at a junction.

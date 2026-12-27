@@ -53,21 +53,20 @@ func TestStationsAhead(t *testing.T) {
 		road       []segment
 		stations   []ServiceStation
 		loc0, loc1 Point
-		limit      int
 		expected   []string
 	}{
-		{"follows a loop instead of cutting across it", orbital, aroundLondon, Point{51.67, -0.304}, Point{51.68, -0.299}, 5, []string{"South Mimms", "Thurrock", "Clacket Lane", "Cobham"}},
-		{"stops at the limit", orbital, aroundLondon, Point{51.43, 0.24}, Point{51.42, 0.225}, 2, []string{"Clacket Lane", "Cobham"}},
-		{"carries on after a gap", straight, alongIt, Point{52.05, -1.001}, Point{52.051, -1.001}, 5, []string{"Junction", "Sided", "Far"}},
-		{"leaves out what we've passed", straight, alongIt, Point{52.2, -1.0}, Point{52.199, -1.0}, 5, []string{"Junction"}},
-		{"knows our side when the other is nearer", straight, alongIt, Point{52.2, -1.0008}, Point{52.199, -1.0008}, 5, []string{"Junction"}},
-		{"not moving", straight, alongIt, Point{52.2, -1.0}, Point{52.2, -1.0}, 5, []string{}},
-		{"no road", nil, alongIt, Point{52.2, -1.0}, Point{52.199, -1.0}, 5, []string{}},
+		{"follows a loop instead of cutting across it", orbital, aroundLondon, Point{51.67, -0.304}, Point{51.68, -0.299}, []string{"South Mimms", "Thurrock", "Clacket Lane", "Cobham"}},
+		{"lists everything to the end of the road", orbital, aroundLondon, Point{51.43, 0.24}, Point{51.42, 0.225}, []string{"Clacket Lane", "Cobham", "South Mimms", "Thurrock"}},
+		{"carries on after a gap", straight, alongIt, Point{52.05, -1.001}, Point{52.051, -1.001}, []string{"Junction", "Sided", "Far"}},
+		{"leaves out what we've passed", straight, alongIt, Point{52.2, -1.0}, Point{52.199, -1.0}, []string{"Junction"}},
+		{"knows our side when the other is nearer", straight, alongIt, Point{52.2, -1.0008}, Point{52.199, -1.0008}, []string{"Junction"}},
+		{"not moving", straight, alongIt, Point{52.2, -1.0}, Point{52.2, -1.0}, []string{}},
+		{"no road", nil, alongIt, Point{52.2, -1.0}, Point{52.199, -1.0}, []string{}},
 	}
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got := names(StationsAhead(test.road, test.stations, test.loc0, test.loc1, test.limit))
+			got := names(StationsAhead(test.road, test.stations, test.loc0, test.loc1))
 			if !slices.Equal(got, test.expected) {
 				t.Errorf("expected %v, but got %v", test.expected, got)
 			}
@@ -77,7 +76,7 @@ func TestStationsAhead(t *testing.T) {
 	t.Run("measures along the road", func(t *testing.T) {
 		// 10 miles north then 10 miles back down, to services beside where we started
 		hairpin := drive(Point{52.0, -1.0}, Point{52.1447, -1.0}, Point{52.1447, -0.99}, Point{52.0, -0.99})
-		got := StationsAhead(hairpin, []ServiceStation{{Name: "Loop Southbound", Geom: Point{52.0, -0.98}}}, Point{52.0, -1.0}, Point{52.0001, -1.0}, 5)
+		got := StationsAhead(hairpin, []ServiceStation{{Name: "Loop Southbound", Geom: Point{52.0, -0.98}}}, Point{52.0, -1.0}, Point{52.0001, -1.0})
 		if len(got) != 1 || math.Abs(got[0].Distance-20.4) > 0.1 {
 			t.Errorf("expected 20.4 miles, but got %+v", got)
 		}
@@ -98,7 +97,7 @@ func TestStationsAheadPicksOurSide(t *testing.T) {
 		{Name: "One Way Southbound", Geom: Point{52.8, -0.995}},
 	}
 
-	north := StationsAhead(road, stations, Point{52.1, -1.001}, Point{52.101, -1.001}, 5)
+	north := StationsAhead(road, stations, Point{52.1, -1.001}, Point{52.101, -1.001})
 	if expected := []string{"Bridge", "Apart"}; !slices.Equal(names(north), expected) {
 		t.Fatalf("expected %v, but got %v", expected, names(north))
 	}
@@ -109,7 +108,7 @@ func TestStationsAheadPicksOurSide(t *testing.T) {
 		t.Errorf("expected only our side, but got %+v", north[1])
 	}
 
-	south := StationsAhead(road, stations, Point{52.9, -1.0}, Point{52.899, -1.0}, 5)
+	south := StationsAhead(road, stations, Point{52.9, -1.0}, Point{52.899, -1.0})
 	if expected := []string{"One Way", "Apart", "Bridge"}; !slices.Equal(names(south), expected) {
 		t.Fatalf("expected %v, but got %v", expected, names(south))
 	}

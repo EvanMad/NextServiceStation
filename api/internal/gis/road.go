@@ -133,7 +133,7 @@ func followRoad(road []segment, start int, miles float64) map[int]float64 {
 
 // StationsAhead lists the services we'll get to if we stay on this road, nearest first. The distance
 // to each is in miles along the road.
-func StationsAhead(road []segment, stations []ServiceStation, loc0, loc1 Point, limit int) []ServiceStation {
+func StationsAhead(road []segment, stations []ServiceStation, loc0, loc1 Point) []ServiceStation {
 	ahead := []ServiceStation{}
 	start := whereWeAre(road, loc0, loc1)
 	if start < 0 || loc0 == loc1 {
@@ -175,5 +175,5 @@ func StationsAhead(road []segment, stations []ServiceStation, loc0, loc1 Point, 
 	}
 
 	slices.SortFunc(ahead, func(a, b ServiceStation) int { return cmp.Compare(a.Distance, b.Distance) })
-	return ahead[:min(limit, len(ahead))]
+	return ahead
 }

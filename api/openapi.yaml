@@ -23,7 +23,7 @@ paths:
 
   /nss:
     post:
-      summary: Get nearest service stations towards the destination
+      summary: Get every service station ahead on the motorway, nearest first
       operationId: postNSS
       requestBody:
         required: true
