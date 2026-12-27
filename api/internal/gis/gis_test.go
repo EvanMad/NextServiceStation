@@ -85,11 +85,11 @@ func TestGetDirectionPicksOurSide(t *testing.T) {
 	if expected := []string{"Hilton Park", "Stafford"}; !slices.Equal(names(north), expected) {
 		t.Fatalf("expected %v, but got %v", expected, names(north))
 	}
-	if !slices.Equal(north[0].Facilities, []Facility{greggs}) || !slices.Equal(north[0].AcrossRoad, []Facility{kfc}) {
-		t.Errorf("expected Greggs with KFC over the bridge, but got %+v", north[0])
+	if !slices.Equal(north[0].Facilities, []Facility{greggs, kfc}) {
+		t.Errorf("expected both sides of the footbridge, but got %+v", north[0])
 	}
-	if !slices.Equal(north[1].Facilities, []Facility{greggs}) || north[1].AcrossRoad != nil {
-		t.Errorf("expected Greggs with no way across, but got %+v", north[1])
+	if !slices.Equal(north[1].Facilities, []Facility{greggs}) {
+		t.Errorf("expected only our side, but got %+v", north[1])
 	}
 
 	south := GetDirection(stations, Point{54.40, -2.60}, Point{54.399, -2.601}, 3)

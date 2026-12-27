@@ -105,10 +105,6 @@ func TestHandleNSS(t *testing.T) {
 		Facilities     []struct {
 			Name string `json:"facility_name"`
 		} `json:"facilities"`
-		Crossing string
-		Across   []struct {
-			Name string `json:"facility_name"`
-		} `json:"across_road"`
 	}
 	get := func(t *testing.T, body string) []station {
 		t.Helper()
@@ -140,7 +136,7 @@ func TestHandleNSS(t *testing.T) {
 		}
 	})
 
-	t.Run("only lists our side, and what's over the footbridge", func(t *testing.T) {
+	t.Run("lists both sides together when there's a footbridge", func(t *testing.T) {
 		if _, err := db.Exec(`
 			ALTER TABLE pg_temp.service_stations ADD COLUMN crossing TEXT;
 			INSERT INTO motorways (motorway, way_id, geom) VALUES
@@ -154,11 +150,11 @@ func TestHandleNSS(t *testing.T) {
 			t.Fatal(err)
 		}
 		got := get(t, `{"loc0":{"lat":52.6,"lon":-2.0},"loc1":{"lat":52.601,"lon":-2.0}}`)
-		if len(got) != 1 || got[0].Name != "Sided" || got[0].Facilities[0].Name != "Greggs" {
+		if len(got) != 1 || got[0].Name != "Sided" {
 			t.Fatalf("wrong stations: %+v", got)
 		}
-		if got[0].Crossing != "footbridge" || got[0].Across[0].Name != "KFC" {
-			t.Errorf("wrong crossing: %+v", got)
+		if len(got[0].Facilities) != 2 {
+			t.Errorf("expected Greggs and KFC, but got %+v", got[0].Facilities)
 		}
 	})
 

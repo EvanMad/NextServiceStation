@@ -1,10 +1,12 @@
 package gis
 
 import (
+	"cmp"
 	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -35,8 +37,6 @@ type ServiceStation struct {
 	Facilities []Facility `json:"facilities"`
 	// How you can walk to the services on the other side of the road: footbridge, subway or nothing
 	Crossing string `json:"crossing,omitempty"`
-	// What's over there, if you can
-	AcrossRoad []Facility `json:"across_road,omitempty"`
 }
 
 type Facility struct {
@@ -141,18 +141,26 @@ func isOurSide(side string, from, to Point) bool {
 	return true
 }
 
-// acrossRoad finds what's at the services on the other side of the road, if you can walk there
-func acrossRoad(station ServiceStation, stations []ServiceStation) []Facility {
+// reachableFacilities lists what's at a service station, including the other side of the road if you
+// can walk there
+func reachableFacilities(station ServiceStation, stations []ServiceStation) []Facility {
 	if station.Crossing == "" {
-		return nil
+		return station.Facilities
 	}
 	services, _ := splitSide(station.Name)
+	facilities := []Facility{}
 	for _, other := range stations {
-		if name, _ := splitSide(other.Name); name == services && other.Name != station.Name {
-			return other.Facilities
+		if name, _ := splitSide(other.Name); name == services {
+			facilities = append(facilities, other.Facilities...)
 		}
 	}
-	return nil
+	slices.SortFunc(facilities, func(a, b Facility) int {
+		return cmp.Or(
+			strings.Compare(a.FacilityType, b.FacilityType),
+			strings.Compare(a.FacilityName, b.FacilityName),
+		)
+	})
+	return slices.Compact(facilities)
 }
 
 // GetDirection finds the services ahead that are on our side of the road, nearest first
@@ -188,8 +196,9 @@ func GetDirection(stations []ServiceStation, loc0 Point, loc1 Point, limit int) 
 		if len(ahead) == limit || !isOurSide(side, loc1, furthest) {
 			continue
 		}
-		station.AcrossRoad = acrossRoad(station, stations)
+		station.Facilities = reachableFacilities(station, stations)
 		station.Name = services
+		station.Crossing = "" // Only needed to find the facilities
 		ahead = append(ahead, station)
 	}
 
