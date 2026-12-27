@@ -82,14 +82,16 @@ class Pump(BaseModel):
 
 
 def connect_db():
-    host = "localhost"
+    host = os.getenv("PIPELINE_DB_HOST", "localhost")
+    port = os.getenv("PIPELINE_DB_PORT", "5432")
     user = os.getenv("POSTGRES_USER")
     password = os.getenv("POSTGRES_PASSWORD")
     dbname = os.getenv("POSTGRES_DBNAME")
     sslmode = os.getenv("POSTGRES_SSLMODE")
 
     conn_str = (
-        f"host={host} user={user} password={password} dbname={dbname} sslmode={sslmode}"
+        f"host={host} port={port} user={user} password={password} "
+        f"dbname={dbname} sslmode={sslmode}"
     )
 
     if not all([host, user, password, dbname, sslmode]):

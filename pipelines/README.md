@@ -22,3 +22,8 @@ Note: This pipeline should be migrated to collect the data from MSO, since it is
 
 
 ## Facilities
+
+## Running them
+`./scripts/run-pipelines.sh` runs all four in order, using the settings in `.env`. They connect to `localhost:5432` unless `PIPELINE_DB_HOST` and `PIPELINE_DB_PORT` are set.
+
+`pipelines/Dockerfile` does the same in a container that exits when it's finished, so it can run on a schedule. It takes its settings from environment variables: `PIPELINE_DB_HOST`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DBNAME` and `POSTGRES_SSLMODE`.
