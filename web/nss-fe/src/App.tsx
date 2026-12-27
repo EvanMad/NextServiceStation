@@ -163,7 +163,7 @@ export default function App() {
         />
       </div>
 
-      <div className="relative mx-auto min-h-dvh max-w-6xl pl-[128px] pr-5 wide:grid wide:grid-cols-[1fr_270px_1fr] wide:px-10">
+      <div className="relative mx-auto flex min-h-dvh max-w-6xl flex-col pl-[128px] pr-5 wide:grid wide:grid-cols-[1fr_270px_1fr] wide:px-10">
         <header className="pt-6 wide:sticky wide:top-0 wide:-ml-2 wide:h-dvh wide:overflow-y-auto wide:pb-6 wide:pl-2 wide:pr-14 wide:pt-10">
           <p className="font-bold">
             <a
@@ -248,7 +248,7 @@ export default function App() {
           )}
         </header>
 
-        <main className="scenery flex flex-col pb-8 wide:col-start-3 wide:pb-6 wide:min-h-dvh wide:pt-[calc(14vh+6rem)]">
+        <main className="scenery flex grow flex-col pb-6 wide:col-start-3 wide:min-h-dvh wide:pt-[calc(14vh+6rem)]">
           {found ? (
             <ol>
               {found.map((station, index) => {
@@ -284,7 +284,7 @@ export default function App() {
           {found && problem}
 
           <footer
-            className={`mt-auto pt-32 text-sm leading-relaxed text-soft ${found ? "" : "wide:pt-2"}`}
+            className={`mt-auto text-sm leading-relaxed text-soft ${found ? "pt-32" : "pt-6 wide:pt-2"}`}
           >
             <p>Don't use if you are driving please!</p>
             <p>
