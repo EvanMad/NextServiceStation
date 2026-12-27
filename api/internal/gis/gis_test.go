@@ -61,3 +61,42 @@ func TestGetDirection(t *testing.T) {
 		})
 	}
 }
+
+func TestGetDirectionPicksOurSide(t *testing.T) {
+	greggs, kfc := Facility{FacilityName: "Greggs"}, Facility{FacilityName: "KFC"}
+	stations := []ServiceStation{
+		{Name: "Hilton Park Northbound", Geom: Point{52.6432, -2.0574}, Crossing: "footbridge", Facilities: []Facility{greggs}},
+		{Name: "Hilton Park Southbound", Geom: Point{52.6434, -2.0552}, Crossing: "footbridge", Facilities: []Facility{kfc}},
+		{Name: "Stafford Northbound", Geom: Point{52.8842, -2.1706}, Facilities: []Facility{greggs}},
+		{Name: "Stafford Southbound", Geom: Point{52.8730, -2.1613}, Facilities: []Facility{kfc}},
+		{Name: "Killington Lake Southbound", Geom: Point{54.3144, -2.6353}},
+		{Name: "Rugby", Geom: Point{52.4108, -1.2503}},
+	}
+
+	names := func(stations []ServiceStation) []string {
+		names := []string{}
+		for _, station := range stations {
+			names = append(names, station.Name)
+		}
+		return names
+	}
+
+	north := GetDirection(stations, Point{52.60, -2.05}, Point{52.601, -2.0505}, 5)
+	if expected := []string{"Hilton Park", "Stafford"}; !slices.Equal(names(north), expected) {
+		t.Fatalf("expected %v, but got %v", expected, names(north))
+	}
+	if !slices.Equal(north[0].Facilities, []Facility{greggs, kfc}) {
+		t.Errorf("expected both sides of the footbridge, but got %+v", north[0])
+	}
+	if !slices.Equal(north[1].Facilities, []Facility{greggs}) {
+		t.Errorf("expected only our side, but got %+v", north[1])
+	}
+
+	south := GetDirection(stations, Point{54.40, -2.60}, Point{54.399, -2.601}, 3)
+	if expected := []string{"Killington Lake", "Stafford", "Hilton Park"}; !slices.Equal(names(south), expected) {
+		t.Fatalf("expected %v, but got %v", expected, names(south))
+	}
+	if !slices.Equal(south[1].Facilities, []Facility{kfc}) {
+		t.Errorf("expected the southbound KFC, but got %+v", south[1])
+	}
+}

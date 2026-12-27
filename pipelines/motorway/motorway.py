@@ -18,7 +18,7 @@ api = overpy.Overpass()
 # default 180s, which a UK-wide query can exceed (returned as a 504)
 query = """
 [out:json][timeout:600];
-way[highway=motorway](50.0, -6.0, 56.0, 2.0); // Bounding box for the UK
+way[highway=motorway](50.0, -6.0, 57.0, 2.0); // Bounding box for the UK
 out body;
 >;
 out skel qt;

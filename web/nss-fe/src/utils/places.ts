@@ -1,5 +1,3 @@
-import { Location } from "../types/location";
-
 export interface Places {
   /** Somewhere with a counter: restaurants, cafés and shops. */
   staffed: string[];
@@ -35,33 +33,9 @@ const tidy = (name: string) => {
   return SHORT_NAMES[bare] ?? bare;
 };
 
-/** Is a label such as "northbound" or "south-westbound" the way we're going? */
-const isOurSide = (label: string, from: Location, to: Location) => {
-  if (label.startsWith("north")) return to.latitude > from.latitude;
-  if (label.startsWith("south")) return to.latitude < from.latitude;
-  if (label.startsWith("east")) return to.longitude > from.longitude;
-  if (label.startsWith("west")) return to.longitude < from.longitude;
-  return true;
-};
-
-/**
- * The scraped names include entries for one side of the road only, like
- * "and southbound: LEON, Pret A Manger". Split those up and drop the ones on
- * the other carriageway.
- */
-export const parsePlaces = (
-  names: string[],
-  from: Location,
-  to: Location,
-): Places => {
-  const onOurSide = names.flatMap((name) => {
-    const oneSided = name.match(/^(?:and )?([a-z-]+bound): (.*)$/);
-    if (!oneSided) return [name];
-    const [, label, list] = oneSided;
-    return isOurSide(label, from, to) ? list.split(", ") : [];
-  });
-
-  const unique = [...new Set(onOurSide.map(tidy))];
+/** Tidies up the scraped names and sorts them into the two kinds. */
+export const parsePlaces = (names: string[]): Places => {
+  const unique = [...new Set(names.map(tidy))];
   return {
     staffed: unique.filter((name) => !SELF_SERVE.has(name)),
     selfServe: unique.filter((name) => SELF_SERVE.has(name)),

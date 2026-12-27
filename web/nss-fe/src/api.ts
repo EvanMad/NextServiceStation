@@ -12,7 +12,6 @@ export interface Station extends Places {
 
 interface ApiStation {
   Name: string;
-  Geom: { Lat: number; Lon: number };
   Motorway: string;
   Distance: number;
   Price1: number;
@@ -47,12 +46,6 @@ export const fetchStations = async ([first, second]: [
   }
 
   const { stations }: { stations: ApiStation[] } = await response.json();
-  if (stations.length === 0) return [];
-
-  // The furthest services gives a steadier heading than two close GPS fixes.
-  const { Lat, Lon } = stations[stations.length - 1].Geom;
-  const heading = { latitude: Lat, longitude: Lon };
-
   return stations.map((station) => ({
     name: station.Name,
     motorway: station.Motorway,
@@ -61,8 +54,6 @@ export const fetchStations = async ([first, second]: [
     diesel: station.Price2 || null,
     ...parsePlaces(
       (station.facilities ?? []).map((facility) => facility.facility_name),
-      second,
-      heading,
     ),
   }));
 };

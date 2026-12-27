@@ -136,6 +136,28 @@ func TestHandleNSS(t *testing.T) {
 		}
 	})
 
+	t.Run("lists both sides together when there's a footbridge", func(t *testing.T) {
+		if _, err := db.Exec(`
+			ALTER TABLE pg_temp.service_stations ADD COLUMN crossing TEXT;
+			INSERT INTO motorways (motorway, way_id, geom) VALUES
+				('M6', 4, ST_SetSRID(ST_MakePoint(52.6, -2.0), 4326));
+			INSERT INTO service_stations VALUES
+				('Sided Northbound', ST_SetSRID(ST_MakePoint(-2.0, 52.7), 4326), 'M6', 'footbridge'),
+				('Sided Southbound', ST_SetSRID(ST_MakePoint(-2.0, 52.7), 4326), 'M6', 'footbridge');
+			INSERT INTO facilities VALUES
+				('Sided Northbound', 'restaurants', 'Greggs'), ('Sided Southbound', 'restaurants', 'KFC');
+		`); err != nil {
+			t.Fatal(err)
+		}
+		got := get(t, `{"loc0":{"lat":52.6,"lon":-2.0},"loc1":{"lat":52.601,"lon":-2.0}}`)
+		if len(got) != 1 || got[0].Name != "Sided" {
+			t.Fatalf("wrong stations: %+v", got)
+		}
+		if len(got[0].Facilities) != 2 {
+			t.Errorf("expected Greggs and KFC, but got %+v", got[0].Facilities)
+		}
+	})
+
 	t.Run("404s on a motorway with no services", func(t *testing.T) {
 		w := post(db, `{"loc0":{"lat":52.0,"lon":-2.4},"loc1":{"lat":52.0,"lon":-2.41}}`)
 		if w.Code != http.StatusNotFound || !json.Valid(w.Body.Bytes()) {

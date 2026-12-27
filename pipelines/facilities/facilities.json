@@ -45,6 +45,12 @@
             "WHSmith"
         ]
     },
+    "Barton_Park": {
+        "restaurants": [
+            "Costa Express"
+        ],
+        "shops": []
+    },
     "Beaconsfield": {
         "restaurants": [
             "Chopstix Noodle Bar",
@@ -111,6 +117,18 @@
             "McDonald's Drive Thru"
         ],
         "shops": []
+    },
+    "Blyth": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
     },
     "Bothwell": {
         "restaurants": [
@@ -326,6 +344,18 @@
             "WHSmith"
         ]
     },
+    "Doncaster_North": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
     "Donington_Park": {
         "restaurants": [
             "Burger King",
@@ -412,6 +442,16 @@
             "WHSmith"
         ]
     },
+    "Folkestone": {
+        "restaurants": [
+            "Costa Coffee",
+            "McDonald's",
+            "Costa Drive Thru"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
     "Frankley": {
         "restaurants": [
             "Burger King",
@@ -427,8 +467,12 @@
         ]
     },
     "Gloucester": {
-        "restaurants": [],
+        "restaurants": [
+            "Gloucester Kitchen",
+            "Quick Kitchen"
+        ],
         "shops": [
+            "Gloucester Farmshop",
             "and southbound: Virtual Fishmonger"
         ]
     },
@@ -505,6 +549,14 @@
         "shops": [
             "WHSmith",
             "westbound: Waitrose & Partners"
+        ]
+    },
+    "Heart_of_Scotland": {
+        "restaurants": [
+            "Wild Bean Caf\u00e9"
+        ],
+        "shops": [
+            "M&S Simply Food"
         ]
     },
     "Heston": {
@@ -636,6 +688,13 @@
             "WHSmith"
         ]
     },
+    "Leeming_Bar": {
+        "restaurants": [
+            "Costa Coffee",
+            "Greggs"
+        ],
+        "shops": []
+    },
     "Leicester_Forest_East": {
         "restaurants": [
             "Burger King",
@@ -687,6 +746,18 @@
         ],
         "shops": [
             "Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
+    "Lymm": {
+        "restaurants": [
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "M&S Simply Food",
             "WHSmith"
         ]
     },
@@ -752,6 +823,21 @@
             "WHSmith",
             "westbound: Little Waitrose & Partners, Top Gift",
             "and eastbound: Waitrose & Partners"
+        ]
+    },
+    "Michaelwood": {
+        "restaurants": [
+            "Burger King",
+            "KFC",
+            "Starbucks",
+            "Subway",
+            "The Good Breakfast",
+            "Krispy Kreme",
+            "Starbucks on the Go"
+        ],
+        "shops": [
+            "Waitrose & Partners",
+            "WHSmith"
         ]
     },
     "Newport_Pagnell": {
@@ -845,6 +931,32 @@
             "WHSmith"
         ]
     },
+    "Peterborough": {
+        "restaurants": [
+            "Chopstix Noodle Bar",
+            "Costa Coffee",
+            "El Mexicana",
+            "Fresh Food Caf\u00e9",
+            "KFC",
+            "McDonald's",
+            "West Cornwall Pasty Co."
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "Top Gift",
+            "WHSmith"
+        ]
+    },
+    "Pont_Abraham": {
+        "restaurants": [
+            "Costa Coffee",
+            "McDonald's",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "WHSmith"
+        ]
+    },
     "Reading": {
         "restaurants": [
             "Burger King",
@@ -879,6 +991,23 @@
             "SPAR"
         ]
     },
+    "Rotherham": {
+        "restaurants": [
+            "Burger King",
+            "Chopstix Noodle Bar",
+            "KFC",
+            "Pret A Manger",
+            "Starbucks",
+            "The Good Breakfast",
+            "Starbucks Drive Thru",
+            "Krispy Kreme",
+            "Starbucks on the Go"
+        ],
+        "shops": [
+            "Waitrose & Partners",
+            "WHSmith"
+        ]
+    },
     "Rownhams": {
         "restaurants": [
             "Costa Coffee",
@@ -891,6 +1020,21 @@
         "shops": [
             "WHSmith",
             "and south-westbound: Phone Tech, SPAR"
+        ]
+    },
+    "Rugby": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "KFC",
+            "Pret A Manger",
+            "Costa Drive Thru",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
         ]
     },
     "Sandbach": {
@@ -920,6 +1064,19 @@
             "WHSmith"
         ]
     },
+    "Sawtry": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee",
+            "Greggs",
+            "Pret A Manger",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "M&S Simply Food",
+            "WHSmith"
+        ]
+    },
     "Scotch_Corner": {
         "restaurants": [
             "Burger King",
@@ -937,8 +1094,15 @@
         ]
     },
     "Sedgemoor": {
-        "restaurants": [],
-        "shops": []
+        "restaurants": [
+            "northbound: Burger King, Chopstix Noodle Bar, Starbucks, Subway, The Good Breakfast, Starbucks on the Go",
+            "and southbound: Costa Coffee, Cornish Bakery, LEON, McDonald's, Chozen Noodle, Costa Drive Thru",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "WHSmith",
+            "southbound: Sedgemoor Farm Shop"
+        ]
     },
     "Severn_View": {
         "restaurants": [
@@ -1004,8 +1168,15 @@
         ]
     },
     "Stafford": {
-        "restaurants": [],
-        "shops": []
+        "restaurants": [
+            "northbound: Burger King, Costa Coffee, Greggs, KFC, Pret A Manger, Chozen Noodle, Costa Drive Thru, Costa Express",
+            "and southbound: Costa Coffee, McDonald's, Pret A Manger, Chozen Noodle",
+            "Krispy Kreme"
+        ],
+        "shops": [
+            "WHSmith",
+            "northbound: M&S Simply Food"
+        ]
     },
     "Stirling": {
         "restaurants": [
@@ -1083,8 +1254,13 @@
         ]
     },
     "Tebay": {
-        "restaurants": [],
-        "shops": []
+        "restaurants": [
+            "Tebay Kitchen",
+            "northbound: Quick Kitchen"
+        ],
+        "shops": [
+            "Tebay Farmshop"
+        ]
     },
     "Telford": {
         "restaurants": [
@@ -1130,6 +1306,13 @@
             "northbound: SPAR"
         ]
     },
+    "Tiverton": {
+        "restaurants": [
+            "Burger King",
+            "Costa Coffee"
+        ],
+        "shops": []
+    },
     "Toddington": {
         "restaurants": [
             "Burger King",
@@ -1147,6 +1330,12 @@
             "WHSmith",
             "northbound: Top Gift"
         ]
+    },
+    "Todhills": {
+        "restaurants": [
+            "Costa Coffee"
+        ],
+        "shops": []
     },
     "Trowell": {
         "restaurants": [
@@ -1181,6 +1370,17 @@
             "Waitrose & Partners",
             "WHSmith",
             "and southbound: Top Gift"
+        ]
+    },
+    "Washington": {
+        "restaurants": [
+            "northbound: Burger King",
+            "and southbound: KFC",
+            "Costa Coffee",
+            "Greggs"
+        ],
+        "shops": [
+            "WHSmith"
         ]
     },
     "Watford_Gap": {

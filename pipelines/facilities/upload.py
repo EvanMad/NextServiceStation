@@ -13,23 +13,26 @@ def normalize_location(location):
     return re.sub(r"_+", " ", location).strip()
 
 
-def find_matching_location(location, cursor):
-    """Finds the closest matching location in the database."""
-    normalized_json_location = normalize_location(location)
+def places_at(station, places):
+    """
+    Picks out what's at a service station from everything listed for that services.
 
-    cursor.execute("SELECT name FROM service_stations;")
-    db_locations = [row[0] for row in cursor.fetchall()]
-
-    for db_location in db_locations:
-        if normalize_location(db_location) == normalized_json_location:
-            return db_location
-
-    return None  # No exact match found after normalization
+    Some entries are for one side of the road, like "and southbound: LEON, SPAR". Those only
+    belong to the services on that side.
+    """
+    found = []
+    for place in places:
+        one_sided = re.match(r"(?:and )?(?:[a-z]+-)?([a-z]+bound): (.*)", place)
+        if not one_sided:
+            found.append(place)
+        elif station.lower().endswith(" " + one_sided[1]):
+            found.extend(one_sided[2].split(", "))
+    return found
 
 
 def load_and_store_facilities(json_file, conn_params):
     """
-    Loads facility data, finds matching locations, and stores data in the database.
+    Loads facility data, matches it to the service stations, and stores it in the database.
     """
     try:
         with open(json_file, "r") as f:
@@ -61,25 +64,26 @@ def load_and_store_facilities(json_file, conn_params):
         # Replace existing data in one transaction so re-runs don't leave stale rows
         cursor.execute("DELETE FROM facilities;")
 
-        for location, facilities in data.items():
-            db_location = find_matching_location(location, cursor)
+        by_name = {normalize_location(name): value for name, value in data.items()}
+        cursor.execute("SELECT name FROM service_stations;")
+        for (station,) in cursor.fetchall():
+            # Both sides of the road are listed together
+            name = re.sub(r" (North|South|East|West)bound$", "", station)
+            facilities = by_name.get(normalize_location(name))
+            if not facilities:
+                print(f"Warning: No facilities listed for '{station}'.")
+                continue
 
-            if db_location:
-                for facility_type, facility_names in facilities.items():
-                    for facility_name in facility_names:
-                        cursor.execute(
-                            """
-                            INSERT INTO facilities (location, facility_type, facility_name)
-                            VALUES (%s, %s, %s)
-                            ON CONFLICT DO NOTHING;
-                        """,
-                            (db_location, facility_type, facility_name),
-                        )
-
-            else:
-                print(
-                    f"Warning: No matching location found for '{location}'. Skipping facilities."
-                )
+            for facility_type, places in facilities.items():
+                for facility_name in places_at(station, places):
+                    cursor.execute(
+                        """
+                        INSERT INTO facilities (location, facility_type, facility_name)
+                        VALUES (%s, %s, %s)
+                        ON CONFLICT DO NOTHING;
+                    """,
+                        (station, facility_type, facility_name),
+                    )
 
         conn.commit()
         print("Facilities data loaded and stored successfully.")

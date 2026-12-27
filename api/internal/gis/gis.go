@@ -1,11 +1,14 @@
 package gis
 
 import (
+	"cmp"
 	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
+	"strings"
 )
 
 type Point struct {
@@ -32,6 +35,8 @@ type ServiceStation struct {
 	Price1     float64
 	Price2     float64
 	Facilities []Facility `json:"facilities"`
+	// How you can walk to the services on the other side of the road: footbridge, subway or nothing
+	Crossing string `json:"crossing,omitempty"`
 }
 
 type Facility struct {
@@ -45,6 +50,7 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
 	// Motorway points are stored as (lat, lon), and service stations as (lon, lat).
 	// Some services are on two motorways, written like "M9/M80".
 	// Prices are missing for some services, and are null when a garage doesn't sell that fuel.
+	// Crossing is read through to_jsonb so this still works until the pipelines have added it.
 	query := `
                 WITH nearest_motorway AS (
                         SELECT id, motorway, way_id
@@ -58,6 +64,7 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
                                 SELECT json_agg(json_build_object(
                                         'name', ss.name,
                                         'motorway', ss.motorway,
+                                        'crossing', to_jsonb(ss)->>'crossing',
                                         'wkt', ST_AsText(ss.geom),
                                         'distance', ST_Distance(geography(ss.geom), geography(ST_SetSRID(ST_MakePoint($2, $1), 4326))) * 0.000621371, -- Convert meters to miles
                                         'price1', COALESCE(fp.price_1, 0),
@@ -108,7 +115,55 @@ func GetNearestMotorwayWithStations(db *sql.DB, lat, lon float64) (Motorway, err
 	return motorway, nil
 }
 
-// GetDirection Iterates over an array of service stations and adds the distance from the user
+// splitSide splits a name like "Birch Eastbound" into the services and the side of the road it's on.
+// The side is empty if you can use the services from both directions.
+func splitSide(name string) (services, side string) {
+	for _, side := range []string{"Northbound", "Southbound", "Eastbound", "Westbound"} {
+		if services, ok := strings.CutSuffix(name, " "+side); ok {
+			return services, side
+		}
+	}
+	return name, ""
+}
+
+// isOurSide reports whether you can use services on that side when going from one point to another
+func isOurSide(side string, from, to Point) bool {
+	switch side {
+	case "Northbound":
+		return to.Lat > from.Lat
+	case "Southbound":
+		return to.Lat < from.Lat
+	case "Eastbound":
+		return to.Lon > from.Lon
+	case "Westbound":
+		return to.Lon < from.Lon
+	}
+	return true
+}
+
+// reachableFacilities lists what's at a service station, including the other side of the road if you
+// can walk there
+func reachableFacilities(station ServiceStation, stations []ServiceStation) []Facility {
+	if station.Crossing == "" {
+		return station.Facilities
+	}
+	services, _ := splitSide(station.Name)
+	facilities := []Facility{}
+	for _, other := range stations {
+		if name, _ := splitSide(other.Name); name == services {
+			facilities = append(facilities, other.Facilities...)
+		}
+	}
+	slices.SortFunc(facilities, func(a, b Facility) int {
+		return cmp.Or(
+			strings.Compare(a.FacilityType, b.FacilityType),
+			strings.Compare(a.FacilityName, b.FacilityName),
+		)
+	})
+	return slices.Compact(facilities)
+}
+
+// GetDirection finds the services ahead that are on our side of the road, nearest first
 // In future, this can be sped up by using POSTGIS functions for this.
 func GetDirection(stations []ServiceStation, loc0 Point, loc1 Point, limit int) []ServiceStation {
 	movingTowards := []ServiceStation{}
@@ -132,11 +187,20 @@ func GetDirection(stations []ServiceStation, loc0 Point, loc1 Point, limit int) 
 		return dist1_i < dist1_j
 	})
 
-	if len(movingTowards) <= limit {
-		return movingTowards
+	// The furthest services gives a steadier heading than two close locations
+	furthest := movingTowards[len(movingTowards)-1].Geom
+
+	ahead := []ServiceStation{}
+	for _, station := range movingTowards {
+		services, side := splitSide(station.Name)
+		if len(ahead) == limit || !isOurSide(side, loc1, furthest) {
+			continue
+		}
+		station.Facilities = reachableFacilities(station, stations)
+		station.Name = services
+		station.Crossing = "" // Only needed to find the facilities
+		ahead = append(ahead, station)
 	}
 
-	movingTowards = movingTowards[:limit]
-
-	return movingTowards
+	return ahead
 }
