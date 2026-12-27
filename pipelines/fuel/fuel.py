@@ -1,84 +1,30 @@
-import requests
-import json
-import psycopg2
-from geopy import distance
+import csv
+import io
 import os
+import re
+from typing import NamedTuple, Optional
+
+import psycopg2
+import requests
 from dotenv import load_dotenv
-from pydantic import BaseModel
-from typing import Optional
 
 # Load environment variables
 dotenv_path = os.path.join(os.path.dirname(__file__), "..", "..", ".env")
 load_dotenv(dotenv_path)
 
-# Retailer URLs (same as before)
-retailers = {
-    "Applegreen UK": "https://applegreenstores.com/fuel-prices/data.json",
-    "Ascona Group": "https://fuelprices.asconagroup.co.uk/newfuel.json",
-    "Asda": "https://storelocator.asda.com/fuel_prices_data.json",
-    "bp": "https://www.bp.com/en_gb/united-kingdom/home/fuelprices/fuel_prices_data.json",
-    "Esso Tesco Alliance": "https://fuelprices.esso.co.uk/latestdata.json",
-    "JET Retail UK": "https://jetlocal.co.uk/fuel_prices_data.json",
-    "Karan Retail Ltd": "https://api2.krlmedia.com/integration/live_price/krl",
-    "Morrisons": "https://www.morrisons.com/fuel-prices/fuel.json",
-    "Moto": "https://moto-way.com/fuel-price/fuel_prices.json",
-    "Motor Fuel Group": "https://fuel.motorfuelgroup.com/fuel_prices_data.json",
-    "Rontec": "https://www.rontec-servicestations.co.uk/fuel-prices/data/fuel_prices_data.json",
-    "Sainsbury’s": "https://api.sainsburys.co.uk/v1/exports/latest/fuel_prices_data.json",
-    "SGN": "https://www.sgnretail.uk/files/data/SGN_daily_fuel_prices.json",
-    "Shell": "https://www.shell.co.uk/fuel-prices-data.html",
-    # "Tesco": "https://www.tesco.com/fuel_prices/fuel_prices_data.json"
-}
+# Every garage in the UK, which by law must report a new price within 30 minutes.
+# GOV.UK updates this file twice a day, and it doesn't need an account.
+FUEL_FINDER_URL = "https://www.fuel-finder.service.gov.uk/internal/v1.0.2/csv/get-latest-fuel-prices-csv"
 
-# Service stations with no data
-# These stations are known to have no data available from the CMA data
-# This list was generated with the attached location-viewer
-service_stations_nodata = [
-    "Abington",
-    "Burtonwood",
-    "Charnock Richard",
-    "Corley",
-    "Fleet",
-    "Gloucester",
-    "Gordano",
-    "Hartshead Moor",
-    "Keele",
-    "Leicester Forest East",
-    "London Gateway",
-    "Membury",
-    "Newport Pagnell",
-    "Oxford",
-    "Rivington",
-    "Skelton Lake",
-    "Tebay",
-    "Telford",
-    "Warwick",
-    "Woodall",
-]
-
-headers = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-    # 'Accept-Language': 'en-US,en;q=0.5',
-    # 'Accept-Encoding': 'gzip, deflate, br',
-    # 'Connection': 'keep-alive',
-    # 'Upgrade-Insecure-Requests': '1',
-    # 'Cache-Control': 'max-age=0',
-}
+# Which garage is at each service station. See README.md for how it was made.
+FORECOURTS_CSV = os.path.join(os.path.dirname(__file__), "forecourts.csv")
 
 
-# Define the data models for a geospatial point and a fuel pump
-class Point(BaseModel):
-    lat: float
-    lon: float
-
-
-class Pump(BaseModel):
+class Pump(NamedTuple):
     site_id: str
-    price_1: Optional[float] = 0.0
-    price_2: Optional[float] = 0.0
-    location: Point
-    brand: Optional[str] = ""
+    brand: str
+    price_1: Optional[float]  # E10 petrol
+    price_2: Optional[float]  # B7 diesel
 
 
 def connect_db():
@@ -107,85 +53,92 @@ def connect_db():
         raise
 
 
-def scrape() -> list[Pump]:
-    combined_data = []
-    for retailer, url in retailers.items():
-        try:
-            response = requests.get(url, headers=headers)
-            response.raise_for_status()
-            data = response.json()
-            # print(f"Data from {retailer}: {data}")
-
-            stations = data["stations"]
-            for station in stations:
-                pump_data = Pump(
-                    site_id=station.get("site_id"),
-                    price_1=station.get("prices").get("E10"),
-                    price_2=station.get("prices").get("B7"),
-                    location=Point(
-                        lat=station.get("location").get("latitude"),
-                        lon=station.get("location").get("longitude"),
-                    ),
-                    brand=station.get("brand"),
-                )
-                combined_data.append(pump_data)
-
-            print(f"Data from {retailer} added successfully.")
-
-        except requests.RequestException as e:
-            print(f"Error fetching data from {retailer}: {e}")
-        except json.JSONDecodeError as e:
-            print(f"Error decoding JSON from {retailer}: {e}")
-
-    return combined_data
+def download() -> str:
+    response = requests.get(FUEL_FINDER_URL, timeout=60)
+    response.raise_for_status()
+    return response.content.decode("utf-8-sig")
 
 
-def calculate_distance(pt0: Point, pt1: Point) -> float:
+def parse_price(text: str) -> Optional[float]:
+    """Pence per litre, or None if there isn't one or it's a typo, like pounds."""
     try:
-        point1 = (pt0.lat, pt0.lon)
-        point2 = (pt1.lat, pt1.lon)
-        dist = distance.distance(point1, point2).km
-        return dist
-    except ValueError:  # handles if the lat/long are not numeric
-        print("Invalid latitude or longitude.  Must be numeric.")
+        price = float(text)
+    except ValueError:
         return None
-    except Exception as e:  # Catches other potential errors like type errors.
-        print(f"An unexpected error occurred: {e}")
-        return None
+    return price if 50 < price < 500 else None
 
 
-def TextToPoint(text: str) -> Point:
-    try:
-        text = text.replace("POINT(", "").replace(")", "")
-
-        lon_str, lat_str = text.split()
-
-        lat = float(lat_str)
-        lon = float(lon_str)
-        return Point(lat=lat, lon=lon)
-
-    except (ValueError, AttributeError):
-        raise ValueError("Invalid POINT format.  Expected POINT(lat lon).")
-
-
-def find_lowest_distance(combined_data: list[Pump], pt: Point) -> (Pump, float):
-    shortest: float = 9999999.9
-    closest_pump: Pump = None
-    for pump in combined_data:
-        if pump.location.lat == 0.0 or pump.location.lon == 0.0:
+def parse_pumps(text: str) -> dict[str, Pump]:
+    """Every garage that's open, by its site_id."""
+    pumps = {}
+    for row in csv.DictReader(io.StringIO(text)):
+        closed = (
+            row["forecourts.temporary_closure"],
+            row["forecourts.permanent_closure"],
+        )
+        if "true" in [value.lower() for value in closed]:
             continue
+        pump = Pump(
+            site_id=row["forecourts.node_id"],
+            brand=row["forecourts.brand_name"].strip(),
+            price_1=parse_price(row["forecourts.fuel_price.E10"]),
+            price_2=parse_price(row["forecourts.fuel_price.B7S"]),
+        )
+        pumps[pump.site_id] = pump
+    return pumps
 
-        dist: float = calculate_distance(pump.location, pt)
-        if dist < shortest:
-            shortest = dist
-            closest_pump = pump
 
-    return closest_pump, shortest
+def load_forecourts() -> dict[str, str]:
+    """The site_id of the garage at each service station."""
+    with open(FORECOURTS_CSV) as f:
+        return {row["service_station"]: row["site_id"] for row in csv.DictReader(f)}
 
 
-def create_table() -> None:
-    conn = connect_db()
+def find_pump(
+    station: str, forecourts: dict[str, str], pumps: dict[str, Pump]
+) -> Optional[Pump]:
+    """The garage at a service station, or None if we don't have a price for it.
+
+    Services with a garage on each side of the road are listed as "Birch Eastbound" and
+    "Birch Westbound". If we're only asked about "Birch", we can't tell which side they'll
+    use, so give the dearer one rather than promise a price they can't get.
+    """
+    if station in forecourts:
+        site_ids = [forecourts[station]]
+    else:
+        site_ids = [
+            site_id
+            for name, site_id in forecourts.items()
+            if re.sub(r" (North|South|East|West)bound$", "", name) == station
+        ]
+    found = [pumps[site_id] for site_id in site_ids if site_id in pumps]
+    priced = [pump for pump in found if pump.price_1 or pump.price_2]
+    return max(
+        priced, key=lambda pump: (pump.price_1 or 0, pump.price_2 or 0), default=None
+    )
+
+
+def upload(conn, pumps: dict[str, Pump]) -> None:
+    forecourts = load_forecourts()
     cursor = conn.cursor()
+    cursor.execute("SELECT name FROM service_stations ORDER BY name")
+    stations = [row[0] for row in cursor.fetchall()]
+
+    found = {}
+    for station in stations:
+        pump = find_pump(station, forecourts, pumps)
+        if pump:
+            found[station] = pump
+        else:
+            print(f"No fuel price for {station}")
+
+    # Something is wrong with the file, so keep the prices we have
+    if len(found) < len(stations) / 2:
+        raise RuntimeError(
+            f"Only found prices for {len(found)} of {len(stations)} service stations"
+        )
+
+    # In one transaction, so there are never no prices
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS fuel_prices (
             service_station_name TEXT,
@@ -193,75 +146,26 @@ def create_table() -> None:
             price_1 REAL DEFAULT 0.0,
             price_2 REAL DEFAULT 0.0,
             brand TEXT DEFAULT NULL,
-            distance REAL DEFAULT 0.0,
             FOREIGN KEY (service_station_name) REFERENCES service_stations(name)
         )
     """)
+    cursor.execute("DELETE FROM fuel_prices")
+    for station, pump in found.items():
+        cursor.execute(
+            """
+            INSERT INTO fuel_prices (service_station_name, site_id, price_1, price_2, brand)
+            VALUES (%s, %s, %s, %s, %s)
+        """,
+            (station, pump.site_id, pump.price_1, pump.price_2, pump.brand),
+        )
     conn.commit()
-    print("table created")
-
-
-def drop_table() -> None:
-    conn = connect_db()
-    cursor = conn.cursor()
-    cursor.execute("DROP TABLE IF EXISTS fuel_prices")
-    conn.commit()
-    print("table dropped")
+    print(f"Stored fuel prices for {len(found)} of {len(stations)} service stations")
 
 
 if __name__ == "__main__":
+    pumps = parse_pumps(download())
     conn = connect_db()
-    cursor = conn.cursor()
-    drop_table()
-    create_table()
-
-    pumps = scrape()
-    serializable_data = [pump.model_dump() for pump in pumps]
-    with open("fuel_prices.json", "w") as f:
-        json.dump(serializable_data, f, indent=4)
-
-    cursor.execute("SELECT name, ST_AsText(geom), motorway FROM service_stations")
-    stations = cursor.fetchall()
-    for station in stations:
-        station_name = station[0]
-        if station_name in service_stations_nodata:
-            cursor.execute(
-                """
-                INSERT INTO fuel_prices (service_station_name, site_id, price_1, price_2, brand, distance)
-                VALUES (%s, %s, %s, %s, %s, %s)
-            """,
-                (station_name, "", 0.0, 0.0, "", 0.0),
-            )
-        else:
-            station_location = TextToPoint(station[1])
-
-            fuel_station, dist = find_lowest_distance(pumps, station_location)
-            print(
-                "{0},{1}, {2},{3}, {4}".format(
-                    fuel_station.location.lat,
-                    fuel_station.location.lon,
-                    station_location.lat,
-                    station_location.lon,
-                    station_name,
-                )
-            )
-
-            cursor.execute(
-                """
-                INSERT INTO fuel_prices (service_station_name, site_id, price_1, price_2, brand, distance)
-                VALUES (%s, %s, %s, %s, %s, %s)
-            """,
-                (
-                    station_name,
-                    fuel_station.site_id,
-                    fuel_station.price_1,
-                    fuel_station.price_2,
-                    fuel_station.brand,
-                    dist,
-                ),
-            )
-
-    conn.commit()
-    if conn:
-        cursor.close()
+    try:
+        upload(conn, pumps)
+    finally:
         conn.close()

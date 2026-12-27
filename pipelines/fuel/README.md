@@ -1,21 +1,35 @@
 # Fuel data pipeline
 
-This is the tool created to scrape all fuel available fuel price data.
-At the moment the only data source is from the CMA's voluntary open data scheme. This excludes a significant amount of fuel price data.
+This gets the price of fuel at each service station.
+
+The prices come from [Fuel Finder](https://www.gov.uk/government/collections/fuel-finder), the government's list of every garage in the UK. By law, garages have to report a new price within 30 minutes. We use its CSV file, which is updated twice a day and doesn't need an account. The API is more up to date, but needs a GOV.UK One Login.
 
 The process works by
-1. Pull data from all published sources from the CMA's voluntary open data scheme, combine into one JSON object.
+1. Download the CSV file.
 2. Pull service stations from the database.
-3. Match each service station with it's nearest fuel pump.
-4. Push the price data to the db.
-NOTE: some service stations do **not** have fuel price data. These are kept in the service_stations_nodata list. These are hard coded to be excluded and should be reviewed as more stations are added to the CMA's voluntary open data scheme.
+3. Look up which garage is at each service station in `forecourts.csv`.
+4. Replace the prices in the db. If the download fails, or fewer than half of the service stations have a price, the old prices are kept.
+
+## forecourts.csv
+This says which garage is at each service station. Garages are never matched by distance alone, because some are listed in the wrong place (Chieveley is 4km out), and there's often a cheaper one nearby that isn't at the services.
+
+Where each side of the road has its own garage, both are listed. The side comes from which carriageway the garage is next to, not its name: the garage called "Keele North" is on the southbound side.
+
+If a garage gets a new `site_id`, `fuel.py` prints `No fuel price for ...`. Find the new one in the CSV file and update it here.
 
 ## How to run
 This requires the db running locally. In production, it needs to be ran on the server.
 
 `uv run fuel.py`
 
+Run the tests with `uv run --with pytest pytest`.
+
+## Licence
+Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
 # location-viewer
+**No longer used**, now that garages are looked up in `forecourts.csv`.
+
 After pulling the nearest fuel pump to each service station, there are some that are very far apart. This indicates it is one of the service stations without appropriate data. However occasionally a service station will have a pump nearby that is not at the service station, but is in a town nearby. This means a simple distance check between the pump and the station is not enough to determine if a given station has data. In order to confirm which service stations have no data, location-viewer was made.
 
 location-viewer is a tool that takes in location pairs and plots them on a map. This allows a developer to check that they match up correctly are infact in the same service station. It also allows the user to click "good" to indicate that a pair looks correct, and "bad" to indicate that they are seperate and the service station does infact have no data. It outputs this to a format that is kept as check.csv in the repo. It is not an essential tool, but was useful in validating the service_stations_nodata list.

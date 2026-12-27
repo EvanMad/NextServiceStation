@@ -19,6 +19,7 @@ This pipeline has two phases, the scrape phase and the upload phase. Since this 
 Note: This pipeline should be migrated to collect the data from MSO, since it is more complete and more compatible with the facilities data collected.
 
 ## Fuel
+This gets the price of petrol and diesel at each service station from the government's [Fuel Finder](https://www.gov.uk/government/collections/fuel-finder).
 
 
 ## Facilities
