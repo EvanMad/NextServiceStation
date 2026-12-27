@@ -78,9 +78,13 @@ func testDB(t *testing.T) *sql.DB {
 		CREATE TEMP TABLE facilities (location TEXT, facility_type TEXT, facility_name TEXT);
 
 		INSERT INTO motorways (motorway, way_id, geom) VALUES
+			('M1', 1, ST_SetSRID(ST_MakePoint(53.8, -1.5), 4326)),
 			('M1', 1, ST_SetSRID(ST_MakePoint(53.6, -1.5), 4326)),
+			('M1', 1, ST_SetSRID(ST_MakePoint(53.2, -1.5), 4326)),
 			('M50', 2, ST_SetSRID(ST_MakePoint(52.0, -2.4), 4326)),
-			('M80', 3, ST_SetSRID(ST_MakePoint(55.9, -4.0), 4326));
+			('M50', 2, ST_SetSRID(ST_MakePoint(52.1, -2.4), 4326)),
+			('M80', 3, ST_SetSRID(ST_MakePoint(55.8, -4.0), 4326)),
+			('M80', 3, ST_SetSRID(ST_MakePoint(56.1, -4.0), 4326));
 		INSERT INTO service_stations VALUES
 			('Priced', ST_SetSRID(ST_MakePoint(-1.5, 53.5), 4326), 'M1'),
 			('No diesel', ST_SetSRID(ST_MakePoint(-1.5, 53.4), 4326), 'M1'),
@@ -140,10 +144,11 @@ func TestHandleNSS(t *testing.T) {
 		if _, err := db.Exec(`
 			ALTER TABLE pg_temp.service_stations ADD COLUMN crossing TEXT;
 			INSERT INTO motorways (motorway, way_id, geom) VALUES
-				('M6', 4, ST_SetSRID(ST_MakePoint(52.6, -2.0), 4326));
+				('M6', 4, ST_SetSRID(ST_MakePoint(52.5, -2.0), 4326)),
+				('M6', 4, ST_SetSRID(ST_MakePoint(52.8, -2.0), 4326));
 			INSERT INTO service_stations VALUES
-				('Sided Northbound', ST_SetSRID(ST_MakePoint(-2.0, 52.7), 4326), 'M6', 'footbridge'),
-				('Sided Southbound', ST_SetSRID(ST_MakePoint(-2.0, 52.7), 4326), 'M6', 'footbridge');
+				('Sided Northbound', ST_SetSRID(ST_MakePoint(-2.01, 52.7), 4326), 'M6', 'footbridge'),
+				('Sided Southbound', ST_SetSRID(ST_MakePoint(-1.99, 52.7), 4326), 'M6', 'footbridge');
 			INSERT INTO facilities VALUES
 				('Sided Northbound', 'restaurants', 'Greggs'), ('Sided Southbound', 'restaurants', 'KFC');
 		`); err != nil {
