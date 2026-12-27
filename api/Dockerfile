@@ -1,5 +1,5 @@
 # Use an official Golang image as a base image
-FROM golang:1.23 AS builder
+FROM golang:1.27 AS builder
 
 # Set the Current Working Directory inside the container
 WORKDIR /app
