@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { fetchStations, Station } from "./api";
 import { Bay, Road } from "./components/Road";
 import { SetOff } from "./components/SetOff";
@@ -18,6 +18,9 @@ const GAP_PX_PER_MILE = 4;
 
 const textButton =
   "font-semibold underline decoration-2 underline-offset-4 hover:decoration-amber disabled:opacity-60";
+
+const scrollTo = (top: number) =>
+  window.scrollTo({ top, behavior: prefersStillness() ? "auto" : "smooth" });
 
 export default function App() {
   const [stations, setStations] = useState<Station[] | null>(null);
@@ -58,6 +61,12 @@ export default function App() {
     return () => observer.disconnect();
   }, [stations, error, loading]);
 
+  // On phones they may have scrolled down to pick a motorway, and the results
+  // start at the top. Safari ignores short smooth scrolls to exactly 0.
+  useEffect(() => {
+    if (loading && !road.wide && window.scrollY > 1) scrollTo(1);
+  }, [loading, road.wide]);
+
   const findServices = async (motorway: Motorway | null) => {
     setLoading(true);
     setError(null);
@@ -86,20 +95,16 @@ export default function App() {
   const choose = (from: Station[], option: Want) => {
     setWant(option);
 
+    // On phones the filters are above the list, so stay with them when there's
+    // nothing in particular to show.
+    if (option === null && !road.wide) return;
     const [target] = matchStations(from, option);
-    const entries = page.current!.querySelectorAll("main li");
-    const distance = (index: number) =>
-      entries[index].getBoundingClientRect().top;
-    // On phones the filters are above the list, so stay with them unless it's
-    // further on than the first services.
-    if (target === 0 && !road.wide) return;
-    window.scrollTo({
+    // The bays are where the services will be, even if they're still rolling in.
+    const { top } = road.bays[target];
+    scrollTo(
       // Beside the filters, stop where the first services were to begin with.
-      top: road.wide
-        ? distance(target) - distance(0)
-        : distance(target) + window.scrollY - 96,
-      behavior: prefersStillness() ? "auto" : "smooth",
-    });
+      road.wide ? top - road.bays[0].top : top - 96,
+    );
   };
 
   const startOver = () => {

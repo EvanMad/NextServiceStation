@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  // Or hover styles stick after a tap on phones.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       // Values live in index.css so day and night can swap them.
