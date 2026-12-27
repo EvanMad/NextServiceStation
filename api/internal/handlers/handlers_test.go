@@ -105,6 +105,10 @@ func TestHandleNSS(t *testing.T) {
 		Facilities     []struct {
 			Name string `json:"facility_name"`
 		} `json:"facilities"`
+		Crossing string
+		Across   []struct {
+			Name string `json:"facility_name"`
+		} `json:"across_road"`
 	}
 	get := func(t *testing.T, body string) []station {
 		t.Helper()
@@ -133,6 +137,28 @@ func TestHandleNSS(t *testing.T) {
 		got := get(t, `{"loc0":{"lat":55.9,"lon":-4.0},"loc1":{"lat":55.901,"lon":-4.0}}`)
 		if len(got) != 1 || got[0].Name != "Shared" {
 			t.Errorf("wrong stations: %+v", got)
+		}
+	})
+
+	t.Run("only lists our side, and what's over the footbridge", func(t *testing.T) {
+		if _, err := db.Exec(`
+			ALTER TABLE pg_temp.service_stations ADD COLUMN crossing TEXT;
+			INSERT INTO motorways (motorway, way_id, geom) VALUES
+				('M6', 4, ST_SetSRID(ST_MakePoint(52.6, -2.0), 4326));
+			INSERT INTO service_stations VALUES
+				('Sided Northbound', ST_SetSRID(ST_MakePoint(-2.0, 52.7), 4326), 'M6', 'footbridge'),
+				('Sided Southbound', ST_SetSRID(ST_MakePoint(-2.0, 52.7), 4326), 'M6', 'footbridge');
+			INSERT INTO facilities VALUES
+				('Sided Northbound', 'restaurants', 'Greggs'), ('Sided Southbound', 'restaurants', 'KFC');
+		`); err != nil {
+			t.Fatal(err)
+		}
+		got := get(t, `{"loc0":{"lat":52.6,"lon":-2.0},"loc1":{"lat":52.601,"lon":-2.0}}`)
+		if len(got) != 1 || got[0].Name != "Sided" || got[0].Facilities[0].Name != "Greggs" {
+			t.Fatalf("wrong stations: %+v", got)
+		}
+		if got[0].Crossing != "footbridge" || got[0].Across[0].Name != "KFC" {
+			t.Errorf("wrong crossing: %+v", got)
 		}
 	})
 

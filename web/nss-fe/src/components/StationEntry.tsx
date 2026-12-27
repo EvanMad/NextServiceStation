@@ -1,5 +1,5 @@
 import { Station } from "../api";
-import { DIESEL, formatMiles, PETROL, Want } from "../utils/wants";
+import { DIESEL, formatMiles, PETROL, Want, wayAcross } from "../utils/wants";
 
 interface StationEntryProps {
   station: Station;
@@ -22,8 +22,17 @@ const Highlight = ({
     <>{children}</>
   );
 
+const Places = ({ places, want }: { places: string[]; want: Want }) =>
+  places.map((place, index) => (
+    <span key={place}>
+      <Highlight when={place === want}>{place}</Highlight>
+      {index < places.length - 1 && ", "}
+    </span>
+  ));
+
 export const StationEntry = ({ station, want, matches }: StationEntryProps) => {
-  const { name, miles, petrol, diesel, staffed, selfServe } = station;
+  const { name, miles, petrol, diesel, staffed, selfServe, acrossRoad } =
+    station;
 
   return (
     <div className={matches ? "" : "text-soft"}>
@@ -53,12 +62,12 @@ export const StationEntry = ({ station, want, matches }: StationEntryProps) => {
 
       {staffed.length > 0 && (
         <p className="mt-3 leading-relaxed">
-          {staffed.map((place, index) => (
-            <span key={place}>
-              <Highlight when={place === want}>{place}</Highlight>
-              {index < staffed.length - 1 && ", "}
-            </span>
-          ))}
+          <Places places={staffed} want={want} />
+        </p>
+      )}
+      {acrossRoad.length > 0 && (
+        <p className="mt-1 leading-relaxed">
+          {wayAcross(station)}: <Places places={acrossRoad} want={want} />
         </p>
       )}
       {selfServe.length > 0 && (

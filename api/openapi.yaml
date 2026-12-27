@@ -119,6 +119,22 @@ components:
           format: double
           description: Longitude of the service station
           example: -1.55
+        crossing:
+          type: string
+          enum: [footbridge, subway]
+          description: How you can walk to the services on the other side of the road. Left out if you can't
+        across_road:
+          type: array
+          description: The facilities on the other side of the road, if you can walk there
+          items:
+            type: object
+            properties:
+              facility_type:
+                type: string
+                example: restaurants
+              facility_name:
+                type: string
+                example: Greggs
 
     Error:
       type: object

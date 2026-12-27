@@ -55,6 +55,11 @@ export const MOTORWAYS: Motorway[] = [
     start: [at(52.4792, -1.69619), at(52.4802, -1.69766)],
   },
   {
+    name: "M8",
+    from: "Edinburgh",
+    start: [at(55.91953, -3.32441), at(55.91925, -3.32585)],
+  },
+  {
     name: "M9",
     from: "Edinburgh",
     start: [at(55.93442, -3.40045), at(55.93501, -3.40261)],
@@ -63,6 +68,11 @@ export const MOTORWAYS: Motorway[] = [
     name: "M11",
     from: "London",
     start: [at(51.58272, 0.0398), at(51.58399, 0.04049)],
+  },
+  {
+    name: "M18",
+    from: "Rotherham",
+    start: [at(53.3993, -1.26647), at(53.40005, -1.26575)],
   },
   {
     name: "M20",

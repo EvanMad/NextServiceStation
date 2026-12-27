@@ -1,83 +1,140 @@
-name,latitude,longitude,motorway
-Abington,55.5068,-3.6948,M74
-Annandale Water,55.21944,-3.40944,A74(M)
-Baldock,52.0143,-0.2018,A1(M)
-Beaconsfield,51.59,-0.628,M40
-Birch,53.5674,-2.231,M62
-Birchanger Green,51.871194,0.195694,M11
-Blackburn with Darwen,53.7121,-2.4757,M65
-Bothwell,55.8136,-4.0622,M74
-Bridgwater,51.1048,-2.9956,M5
-Burton-in-Kendal,54.1781,-2.7348,M6
-Burtonwood,53.4171,-2.637,M62
-Cardiff Gate,51.53917,-3.13,M4
-Cardiff West,51.5063,-3.3054,M4
-Charnock Richard,53.6304,-2.6918,M6
-Cherwell Valley,51.9491,-1.1986,M40
-Chester,53.2648,-2.8036,M56
-Chieveley,51.449,-1.3112,M4
-Clacket Lane,51.271076,0.038789,M25
-Cobham,51.3057,-0.4093,M25
-Corley,52.4722,-1.548,M6
-Cullompton,50.8621,-3.3847,M5
-Donington Park,52.8218,-1.3081,M1
-Durham,54.7289,-1.5245,A1(M)
-Exeter,50.7161,-3.4641,M5
-Ferrybridge,53.697,-1.266,M62
-Fleet,51.2948,-0.8555,M3
-Frankley,52.4291,-2.01794,M5
-Gloucester,51.818,-2.225,M5
-Gordano,51.4766,-2.7072,M5
-Grantham North,52.9477,-0.6788,A1
-Gretna Green,55.0083,-3.0852,A74(M)
-Hamilton,55.78694,-4.03417,M74
-Hartshead Moor,53.713417,-1.745528,M62
-Heston,51.4881,-0.3911,M4
-Hilton Park,52.6427,-2.0591,M6
-Hopwood Park,52.3721,-1.9477,M42
-Keele,52.9939,-2.2905,M6
-Killington Lake,54.3144,-2.6353,M6
-Kinross,56.2096,-3.4393,M90
-Knutsford,53.3001,-2.4021,M6
-Lancaster (Forton),53.9608,-2.7596,M6
-Leicester Forest East,52.6192,-1.206,M1
-Leigh Delamere,51.5115,-2.1595,M4
-London Gateway,51.631,-0.264,M1
-Magor,51.5879,-2.8371,M4
-Maidstone,51.26694,0.61417,M20
-Medway,51.3406,0.6073,M2
-Membury,51.4807,-1.5569,M4
-Newport Pagnell,52.0831,-0.7485,M1
-Northampton,52.2092,-0.9448,M1
-Norton Canes,52.6643,-1.9688,M6 Toll
-Oxford,51.7391,-1.096,M40
-Pease Pottage,51.0834,-0.1996,M23
-Reading,51.4245,-1.0356,M4
-Rivington,53.6005,-2.573,M61
-Rownhams,50.9583,-1.4489,M27
-Sandbach,53.1399,-2.3367,M6
-Sarn Park,51.5345,-3.5769,M4
-Scotch Corner,54.4426,-1.669,A1(M)
-Sedgemoor,51.2689,-2.9215,M5
-Severn View,51.6032,-2.6197,M48
-Skelton Lake,53.7727,-1.4719,M1
-South Mimms,51.6869,-0.223,M25
-Southwaite,54.7977,-2.871,M6
-Stafford,52.8844,-2.1708,M6
-Stirling,56.0762,-3.9216,M9/M80
-Strensham,52.0573,-2.1417,M5
-Swansea,51.6782,-3.9946,M4
-Tamworth,52.6074,-1.6404,M42
-Taunton Deane,50.9765,-3.1466,M5
-Tebay,54.45,-2.608,M6
-Telford,52.6762,-2.4008,M54
-Thurrock,51.49222,0.27222,M25
-Tibshelf,53.13708,-1.33179,M1
-Toddington,51.9478,-0.5021,M1
-Trowell,52.9632,-1.266,M1
-Warwick,52.2186,-1.5029,M40
-Watford Gap,52.3069,-1.1226,M1
-Wetherby,53.947,-1.368,A1(M)
-Winchester,51.12,-1.2554,M3
-Woodall,53.3152,-1.2813,M1
-Woolley Edge,53.6226,-1.5494,M1
+name,latitude,longitude,motorway,crossing
+Abington,55.5068,-3.6948,M74,
+Annandale Water,55.21944,-3.40944,A74(M),
+Baldock,52.0143,-0.2018,A1(M),
+Barton Park,54.46645,-1.66389,A1(M),
+Beaconsfield,51.59,-0.628,M40,
+Birch Eastbound,53.56929,-2.23011,M62,footbridge
+Birch Westbound,53.56662,-2.23234,M62,footbridge
+Birchanger Green,51.871194,0.195694,M11,
+Blackburn with Darwen,53.7121,-2.4757,M65,
+Blyth,53.38736,-1.06067,A1(M),
+Bothwell Southbound,55.8136,-4.0622,M74,
+Bridgwater,51.1048,-2.9956,M5,
+Burton-in-Kendal Northbound,54.1781,-2.7348,M6,
+Burtonwood,53.4171,-2.637,M62,
+Cardiff Gate,51.53917,-3.13,M4,
+Cardiff West,51.5063,-3.3054,M4,
+Charnock Richard Northbound,53.63119,-2.69273,M6,footbridge
+Charnock Richard Southbound,53.63204,-2.68984,M6,footbridge
+Cherwell Valley,51.9491,-1.1986,M40,
+Chester,53.2648,-2.8036,M56,
+Chieveley,51.449,-1.3112,M4,
+Clacket Lane Eastbound,51.27338,0.04212,M25,
+Clacket Lane Westbound,51.27189,0.03733,M25,
+Cobham,51.3057,-0.4093,M25,
+Corley Northbound,52.47095,-1.54924,M6,footbridge
+Corley Southbound,52.47178,-1.54353,M6,footbridge
+Cullompton,50.8621,-3.3847,M5,
+Doncaster North,53.59205,-0.99213,M18/M180,
+Donington Park,52.8218,-1.3081,M1,
+Durham,54.7289,-1.5245,A1(M),
+Exeter,50.7161,-3.4641,M5,
+Ferrybridge,53.697,-1.266,M62/A1(M),
+Fleet Northbound,51.29723,-0.85263,M3,footbridge
+Fleet Southbound,51.29476,-0.8592,M3,footbridge
+Folkestone,51.09499,1.04408,M20,
+Frankley Northbound,52.42964,-2.01871,M5,
+Frankley Southbound,52.42815,-2.01656,M5,
+Gloucester Northbound,51.81889,-2.22833,M5,
+Gloucester Southbound,51.81947,-2.22476,M5,
+Gordano,51.4766,-2.7072,M5,
+Grantham North,52.9477,-0.6788,A1,
+Gretna Green,55.0083,-3.0852,A74(M),
+Hamilton Northbound,55.78694,-4.03417,M74,
+Hartshead Moor Eastbound,53.71404,-1.74646,M62,footbridge
+Hartshead Moor Westbound,53.71204,-1.74382,M62,footbridge
+Heart of Scotland Eastbound,55.86363,-3.76051,M8,footbridge
+Heart of Scotland Westbound,55.86283,-3.75883,M8,footbridge
+Heston Eastbound,51.48852,-0.38698,M4,
+Heston Westbound,51.48772,-0.39455,M4,
+Hilton Park Northbound,52.64436,-2.05879,M6,footbridge
+Hilton Park Southbound,52.64246,-2.05512,M6,footbridge
+Hopwood Park,52.36391,-1.94756,M42,
+Keele Northbound,52.99263,-2.28805,M6,footbridge
+Keele Southbound,52.99388,-2.2876,M6,footbridge
+Killington Lake Southbound,54.3144,-2.6353,M6,
+Kinross,56.2096,-3.4393,M90,
+Knutsford Northbound,53.3013,-2.40318,M6,footbridge
+Knutsford Southbound,53.30034,-2.4003,M6,footbridge
+Lancaster (Forton) Northbound,53.96158,-2.7613,M6,footbridge
+Lancaster (Forton) Southbound,53.96242,-2.75872,M6,footbridge
+Leeming Bar,54.2989,-1.56673,A1(M),
+Leicester Forest East Northbound,52.61911,-1.20674,M1,footbridge
+Leicester Forest East Southbound,52.61867,-1.20456,M1,footbridge
+Leigh Delamere Eastbound,51.51145,-2.15563,M4,footbridge
+Leigh Delamere Westbound,51.50937,-2.16278,M4,footbridge
+London Gateway,51.631,-0.264,M1,
+Lymm,53.35903,-2.50444,M6/M56,
+Magor,51.5879,-2.8371,M4,
+Maidstone,51.26694,0.61417,M20,
+Medway Eastbound,51.34215,0.60917,M2,footbridge
+Medway Westbound,51.3403,0.60723,M2,footbridge
+Membury Eastbound,51.48265,-1.55486,M4,footbridge
+Membury Westbound,51.48232,-1.55956,M4,footbridge
+Michaelwood Northbound,51.65711,-2.43096,M5,
+Michaelwood Southbound,51.65668,-2.42688,M5,
+Newport Pagnell Northbound,52.08308,-0.74884,M1,footbridge
+Newport Pagnell Southbound,52.0831,-0.74714,M1,footbridge
+Northampton Northbound,52.2092,-0.94456,M1,
+Northampton Southbound,52.20971,-0.94243,M1,
+Norton Canes,52.6643,-1.9688,M6 Toll,
+Oxford,51.7391,-1.096,M40,
+Pease Pottage,51.0834,-0.1996,M23,
+Peterborough,52.5317,-0.32142,A1(M),
+Pont Abraham,51.74617,-4.06432,M4,
+Reading Eastbound,51.42574,-1.03135,M4,
+Reading Westbound,51.42253,-1.03346,M4,
+Rivington Northbound,53.59904,-2.57428,M61,footbridge
+Rivington Southbound,53.60038,-2.57299,M61,footbridge
+Rotherham,53.39707,-1.3525,M1,
+Rownhams Eastbound,50.95836,-1.44663,M27,subway
+Rownhams Westbound,50.9564,-1.45076,M27,subway
+Rugby,52.41078,-1.25029,M6,
+Sandbach Northbound,53.13992,-2.3375,M6,footbridge
+Sandbach Southbound,53.13877,-2.33546,M6,footbridge
+Sarn Park,51.5345,-3.5769,M4,
+Sawtry,52.42788,-0.27131,A1(M),
+Scotch Corner,54.4426,-1.669,A1(M),
+Sedgemoor Northbound,51.2692,-2.9228,M5,
+Sedgemoor Southbound,51.26775,-2.92082,M5,
+Severn View,51.6032,-2.6197,M48,
+Skelton Lake,53.7727,-1.4719,M1,
+South Mimms,51.6869,-0.223,M25,
+Southwaite Northbound,54.79927,-2.87248,M6,footbridge
+Southwaite Southbound,54.79776,-2.86918,M6,footbridge
+Stafford Northbound,52.8843,-2.17046,M6,
+Stafford Southbound,52.87342,-2.16125,M6,
+Stirling,56.0762,-3.9216,M9/M80,
+Strensham Northbound,52.06481,-2.15701,M5,
+Strensham Southbound,52.05709,-2.14004,M5,
+Swansea,51.6782,-3.9946,M4,
+Tamworth,52.6074,-1.6404,M42,
+Taunton Deane Northbound,50.9778,-3.14505,M5,footbridge
+Taunton Deane Southbound,50.97579,-3.14873,M5,footbridge
+Tebay Northbound,54.45051,-2.61065,M6,
+Tebay Southbound,54.45199,-2.60598,M6,
+Telford,52.6762,-2.4008,M54,
+Thurrock,51.49222,0.27222,M25,
+Tibshelf Northbound,53.13739,-1.33362,M1,
+Tibshelf Southbound,53.1382,-1.3287,M1,
+Tiverton,50.91638,-3.35396,M5,
+Toddington Northbound,51.94777,-0.50471,M1,footbridge
+Toddington Southbound,51.9482,-0.50136,M1,footbridge
+Todhills Northbound,54.95076,-2.9796,M6,
+Todhills Southbound,54.95215,-2.97966,M6,
+Trowell Northbound,52.96276,-1.2675,M1,footbridge
+Trowell Southbound,52.96144,-1.26648,M1,footbridge
+Warwick Northbound,52.21803,-1.50576,M40,
+Warwick Southbound,52.21821,-1.50195,M40,
+Washington Northbound,54.89025,-1.55978,A1(M),footbridge
+Washington Southbound,54.88893,-1.5585,A1(M),footbridge
+Watford Gap Northbound,52.30724,-1.12288,M1,footbridge
+Watford Gap Southbound,52.30692,-1.12136,M1,footbridge
+Wetherby,53.947,-1.368,A1(M),
+Winchester Northbound,51.12127,-1.255,M3,
+Winchester Southbound,51.11645,-1.25386,M3,
+Woodall Northbound,53.31676,-1.28305,M1,footbridge
+Woodall Southbound,53.31426,-1.28087,M1,footbridge
+Woolley Edge Northbound,53.6224,-1.54904,M1,
+Woolley Edge Southbound,53.62033,-1.54675,M1,

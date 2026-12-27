@@ -35,6 +35,8 @@ cursor.execute("""
         motorway TEXT
     )
 """)
+# How you can walk to the services on the other side of the road: footbridge, subway or NULL
+cursor.execute("ALTER TABLE service_stations ADD COLUMN IF NOT EXISTS crossing TEXT")
 
 # Open and read the service_stations CSV file
 with open("service_stations.csv", mode="r") as file:
@@ -47,15 +49,16 @@ with open("service_stations.csv", mode="r") as file:
             longitude = float(row["longitude"])
             latitude = float(row["latitude"])
             motorway = row["motorway"]
+            crossing = row["crossing"] or None
 
             cursor.execute(
                 """
-                INSERT INTO service_stations (name, geom, motorway)
-                VALUES (%s, ST_SetSRID(ST_MakePoint(%s, %s), 4326), %s)
+                INSERT INTO service_stations (name, geom, motorway, crossing)
+                VALUES (%s, ST_SetSRID(ST_MakePoint(%s, %s), 4326), %s, %s)
                 ON CONFLICT (name) DO UPDATE
-                SET geom = EXCLUDED.geom, motorway = EXCLUDED.motorway;
+                SET geom = EXCLUDED.geom, motorway = EXCLUDED.motorway, crossing = EXCLUDED.crossing;
             """,
-                (name, longitude, latitude, motorway),
+                (name, longitude, latitude, motorway, crossing),
             )
 
             stations_data.append((name, longitude, latitude, motorway))
@@ -63,6 +66,17 @@ with open("service_stations.csv", mode="r") as file:
             print(f"Error converting latitude or longitude for {row['name']}: {e}")
         except psycopg2.Error as e:
             print(f"Database error inserting data for {row['name']}: {e}")
+
+# Remove services that have left the list, and what the other pipelines stored for them
+names = [station[0] for station in stations_data]
+for table, column in (
+    ("facilities", "location"),
+    ("fuel_prices", "service_station_name"),
+    ("service_stations", "name"),
+):
+    cursor.execute("SELECT to_regclass(%s)", (table,))
+    if cursor.fetchone()[0]:
+        cursor.execute(f"DELETE FROM {table} WHERE {column} <> ALL(%s)", (names,))
 
 conn.commit()
 conn.close()
